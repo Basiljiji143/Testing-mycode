@@ -35,19 +35,19 @@ const GameManager = (() => {
     };
 
     /**
-     * Setup event listeners (only once)
+     * Setup event listeners (only once at init)
      */
+    let restartBtnListenerAttached = false;
     const setupEventListeners = () => {
+        if (restartBtnListenerAttached) return; // Only attach once
+        
         const restartBtn = document.getElementById('restart-btn');
         if (restartBtn) {
-            // Remove old listeners to prevent duplicates
-            restartBtn.replaceWith(restartBtn.cloneNode(true));
-            const newRestartBtn = document.getElementById('restart-btn');
-            
-            newRestartBtn.addEventListener('click', () => {
+            restartBtn.addEventListener('click', () => {
                 console.log('🎮 Play Again clicked - full reset');
                 resetGameForReplay();
             });
+            restartBtnListenerAttached = true;
         }
     };
 
@@ -324,9 +324,6 @@ const GameManager = (() => {
             badgeDisplay.innerHTML = BadgeManager.formatBadgeHTML(finalScore, challengesCompleted);
         }
 
-        // Display top 5 leaderboard
-        displayLeaderboard();
-
         // Update best score
         const isNewBest = LeaderboardManager.updateGameOverDisplay(finalScore);
 
@@ -337,37 +334,6 @@ const GameManager = (() => {
             challengesCompleted,
             isNewBest,
         });
-    };
-
-    /**
-     * Display top 5 leaderboard on game over screen
-     */
-    const displayLeaderboard = () => {
-        const leaderboardList = document.getElementById('leaderboard-list');
-        if (!leaderboardList) return;
-
-        const topScores = LeaderboardManager.getTop5ForDisplay();
-        const currentScore = ScoreManager.getScore();
-        const currentPlayerName = PlayerManager.getPlayerName();
-
-        if (topScores.length === 0) {
-            leaderboardList.innerHTML = '<div class="leaderboard-empty">No scores yet. Play to create history!</div>';
-            return;
-        }
-
-        const medalIcons = ['🥇', '🥈', '🥉', '4️⃣', '5️⃣'];
-        const medalClasses = ['gold', 'silver', 'bronze', '', ''];
-
-        leaderboardList.innerHTML = topScores.map((entry, index) => {
-            const isPersonal = entry.playerName === currentPlayerName && entry.score === currentScore;
-            return `
-                <div class="leaderboard-entry ${isPersonal ? 'personal' : ''}">
-                    <span class="leaderboard-rank ${medalClasses[index]}">${medalIcons[index]}</span>
-                    <span class="leaderboard-name">${entry.playerName}</span>
-                    <span class="leaderboard-score">${entry.score}</span>
-                </div>
-            `;
-        }).join('');
     };
 
     /**

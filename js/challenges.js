@@ -815,6 +815,20 @@ const ChallengesModule = (() => {
                 }
             }
 
+            // Delay balloon positioning to ensure gameArea has rendered
+            setTimeout(() => {
+                for (let i = 0; i < balloonCount; i++) {
+                    const balloon = gameArea.children[i + 1]; // +1 to skip instruction
+                    if (!balloon) continue;
+
+                    const availWidth = gameArea.clientWidth || 300;
+                    const availHeight = gameArea.clientHeight || 280;
+
+                    balloon.style.left = Math.random() * Math.max(10, availWidth - 60) + 'px';
+                    balloon.style.top = Math.random() * Math.max(10, availHeight - 60) + 'px';
+                }
+            }, 50);
+
             for (let i = 0; i < balloonCount; i++) {
                 const balloon = document.createElement('div');
                 const isBlue = blueBalloonIndices.includes(i);
@@ -829,8 +843,8 @@ const ChallengesModule = (() => {
                 balloon.style.cursor = 'pointer';
                 balloon.style.userSelect = 'none';
                 balloon.style.touchAction = 'manipulation';
-                balloon.style.left = Math.random() * (gameArea.clientWidth - 60) + 'px';
-                balloon.style.top = Math.random() * (gameArea.clientHeight - 60) + 'px';
+                balloon.style.left = '10px';
+                balloon.style.top = '10px';
                 balloon.dataset.isBlue = isBlue ? 'true' : 'false';
                 balloon.dataset.popped = 'false';
 
