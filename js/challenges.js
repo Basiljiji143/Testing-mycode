@@ -5,19 +5,19 @@
 
 const ChallengesModule = (() => {
     /**
-     * Challenge: WHACK-A-MOLE
-     * Tap the mole as it pops up in a random hole before it hides again
+     * Challenge: NUMBER RUSH
+     * Tap the numbers 1 through 5 in ascending order, scattered randomly
      */
-    const whackAMole = {
-        name: 'WHACK-A-MOLE',
+    const numberRush = {
+        name: 'NUMBER RUSH',
         difficulty: 'easy',
-        duration: 5000,
+        duration: 6000,
         render: (container) => {
             container.innerHTML = '';
 
             const instruction = document.createElement('div');
             instruction.className = 'instruction-text';
-            instruction.textContent = 'WHACK THE MOLE!';
+            instruction.textContent = 'TAP 1 → 5 IN ORDER!';
             instruction.style.fontSize = '18px';
             instruction.style.marginBottom = '10px';
             instruction.style.color = '#58a6ff';
@@ -25,80 +25,83 @@ const ChallengesModule = (() => {
             instruction.style.textAlign = 'center';
             container.appendChild(instruction);
 
-            const grid = document.createElement('div');
-            grid.style.display = 'grid';
-            grid.style.gridTemplateColumns = 'repeat(3, 1fr)';
-            grid.style.gridTemplateRows = 'repeat(3, 1fr)';
-            grid.style.gap = '10px';
-            grid.style.width = '100%';
-            grid.style.maxWidth = '280px';
-            grid.style.height = '280px';
-            grid.style.margin = '0 auto';
-            container.appendChild(grid);
+            const arena = document.createElement('div');
+            arena.style.width = '100%';
+            arena.style.height = '280px';
+            arena.style.position = 'relative';
+            arena.style.border = '2px dashed rgba(88, 166, 255, 0.4)';
+            arena.style.borderRadius = '8px';
+            arena.style.backgroundColor = 'rgba(88, 166, 255, 0.05)';
+            container.appendChild(arena);
 
             let completed = false;
-            const holes = [];
+            let nextExpected = 1;
+            const buttons = [];
 
-            for (let i = 0; i < 9; i++) {
-                const hole = document.createElement('div');
-                hole.style.width = '100%';
-                hole.style.height = '100%';
-                hole.style.borderRadius = '50%';
-                hole.style.backgroundColor = 'rgba(88, 166, 255, 0.08)';
-                hole.style.border = '2px dashed rgba(88, 166, 255, 0.4)';
-                hole.style.display = 'flex';
-                hole.style.alignItems = 'center';
-                hole.style.justifyContent = 'center';
-                hole.style.fontSize = '36px';
-                hole.style.cursor = 'pointer';
-                hole.style.userSelect = 'none';
-                hole.style.touchAction = 'manipulation';
-                hole.dataset.active = 'false';
-
-                const handleWhack = () => {
-                    if (completed) return;
-                    if (hole.dataset.active === 'true') {
-                        completed = true;
-                        console.log('✅ Mole whacked! SUCCESS');
-                        if (window.GameManager) {
-                            window.GameManager.onChallengeComplete(true);
-                        }
-                    }
-                    // Missing the mole (clicking an empty hole) is harmless - just keep trying
-                };
-
-                hole.addEventListener('pointerdown', handleWhack);
-                grid.appendChild(hole);
-                holes.push({ element: hole, handleWhack });
+            // Randomly scattered, non-overlapping-ish positions for 1-5
+            const positions = [];
+            for (let i = 0; i < 5; i++) {
+                positions.push({
+                    left: 10 + Math.random() * 75,
+                    top: 10 + Math.random() * 75,
+                });
             }
 
-            let currentHole = null;
-            const showMole = () => {
-                if (currentHole) {
-                    currentHole.element.textContent = '';
-                    currentHole.element.dataset.active = 'false';
-                }
-                // Pick a hole different from the current one so the mole always visibly hops
-                let next;
-                do {
-                    next = holes[Math.floor(Math.random() * holes.length)];
-                } while (next === currentHole && holes.length > 1);
-                next.element.textContent = '🐹';
-                next.element.dataset.active = 'true';
-                currentHole = next;
-            };
+            for (let num = 1; num <= 5; num++) {
+                const btn = document.createElement('div');
+                btn.textContent = num.toString();
+                btn.style.position = 'absolute';
+                btn.style.left = positions[num - 1].left + '%';
+                btn.style.top = positions[num - 1].top + '%';
+                btn.style.width = '50px';
+                btn.style.height = '50px';
+                btn.style.borderRadius = '50%';
+                btn.style.backgroundColor = 'rgba(88, 166, 255, 0.15)';
+                btn.style.border = '2px solid #58a6ff';
+                btn.style.display = 'flex';
+                btn.style.alignItems = 'center';
+                btn.style.justifyContent = 'center';
+                btn.style.fontSize = '22px';
+                btn.style.fontWeight = 'bold';
+                btn.style.color = '#f0f6fc';
+                btn.style.cursor = 'pointer';
+                btn.style.userSelect = 'none';
+                btn.style.touchAction = 'manipulation';
 
-            showMole();
-            const moleInterval = setInterval(() => {
-                if (!completed) showMole();
-            }, 800);
+                const handleTap = () => {
+                    if (completed) return;
+
+                    if (num === nextExpected) {
+                        btn.style.backgroundColor = 'rgba(63, 185, 80, 0.4)';
+                        btn.style.borderColor = '#3fb950';
+                        nextExpected++;
+
+                        if (nextExpected > 5) {
+                            completed = true;
+                            console.log('✅ All numbers tapped in order! SUCCESS');
+                            if (window.GameManager) {
+                                window.GameManager.onChallengeComplete(true);
+                            }
+                        }
+                    } else {
+                        completed = true;
+                        console.log('❌ Wrong number tapped! FAILURE');
+                        if (window.GameManager) {
+                            window.GameManager.onChallengeComplete(false);
+                        }
+                    }
+                };
+
+                btn.addEventListener('click', handleTap);
+                arena.appendChild(btn);
+                buttons.push({ element: btn, handleTap });
+            }
 
             return {
-                elements: holes.map(h => h.element),
+                elements: buttons.map(b => b.element),
                 cleanup: () => {
-                    clearInterval(moleInterval);
-                    holes.forEach((hole) => {
-                        hole.element.removeEventListener('pointerdown', hole.handleWhack);
+                    buttons.forEach((b) => {
+                        b.element.removeEventListener('click', b.handleTap);
                     });
                 },
             };
@@ -733,7 +736,7 @@ const ChallengesModule = (() => {
 
     // Array of all challenges
     const allChallenges = [
-        whackAMole,
+        numberRush,
         tapTheTarget,
         remember,
         quickMath,
