@@ -168,8 +168,6 @@ const LeaderboardManager = (() => {
         console.log('  ✗ External service tracking');
         console.log('%cTo clear all local leaderboard data:', 'color: #d29922; font-weight: bold;');
         console.log('  LeaderboardManager.clearAll()');
-        console.log('%cTo view top 10 scores:', 'color: #d29922; font-weight: bold;');
-        console.log('  LeaderboardManager.getTopScores()');
     };
 
     // Public API
@@ -181,7 +179,6 @@ const LeaderboardManager = (() => {
         getAllStats,
         getAverageScore,
         getTotalGames,
-        getTopScores,
         getTop5ForDisplay,
         clearAll,
         updateGameOverDisplay,

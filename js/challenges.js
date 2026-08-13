@@ -5,47 +5,101 @@
 
 const ChallengesModule = (() => {
     /**
-     * Challenge 1: DON'T CLICK RED
-     * Click all non-red shapes while avoiding red ones
+     * Challenge: WHACK-A-MOLE
+     * Tap the mole as it pops up in a random hole before it hides again
      */
-    const dontClickRed = {
-        name: 'DON\'T CLICK RED',
+    const whackAMole = {
+        name: 'WHACK-A-MOLE',
         difficulty: 'easy',
         duration: 5000,
         render: (container) => {
             container.innerHTML = '';
-            const colors = ['red', 'green', 'blue', 'yellow'];
-            const shapes = [];
 
-            for (let i = 0; i < 6; i++) {
-                const color = colors[Math.floor(Math.random() * colors.length)];
-                const shape = document.createElement('div');
-                shape.className = `shape ${color}`;
-                shape.dataset.color = color;
-                shape.textContent = '●';
-                
-                shape.addEventListener('click', () => {
-                    if (color !== 'red') {
-                        console.log('✅ Correct! Clicked non-red shape');
+            const instruction = document.createElement('div');
+            instruction.className = 'instruction-text';
+            instruction.textContent = 'WHACK THE MOLE!';
+            instruction.style.fontSize = '18px';
+            instruction.style.marginBottom = '10px';
+            instruction.style.color = '#58a6ff';
+            instruction.style.fontWeight = 'bold';
+            instruction.style.textAlign = 'center';
+            container.appendChild(instruction);
+
+            const grid = document.createElement('div');
+            grid.style.display = 'grid';
+            grid.style.gridTemplateColumns = 'repeat(3, 1fr)';
+            grid.style.gap = '10px';
+            grid.style.width = '100%';
+            grid.style.maxWidth = '280px';
+            grid.style.margin = '0 auto';
+            container.appendChild(grid);
+
+            let completed = false;
+            const holes = [];
+
+            for (let i = 0; i < 9; i++) {
+                const hole = document.createElement('div');
+                hole.style.width = '100%';
+                hole.style.aspectRatio = '1';
+                hole.style.borderRadius = '50%';
+                hole.style.backgroundColor = 'rgba(88, 166, 255, 0.08)';
+                hole.style.border = '2px dashed rgba(88, 166, 255, 0.4)';
+                hole.style.display = 'flex';
+                hole.style.alignItems = 'center';
+                hole.style.justifyContent = 'center';
+                hole.style.fontSize = '36px';
+                hole.style.cursor = 'pointer';
+                hole.style.userSelect = 'none';
+                hole.style.touchAction = 'manipulation';
+                hole.dataset.active = 'false';
+
+                const handleWhack = () => {
+                    if (completed) return;
+                    if (hole.dataset.active === 'true') {
+                        completed = true;
+                        console.log('✅ Mole whacked! SUCCESS');
                         if (window.GameManager) {
                             window.GameManager.onChallengeComplete(true);
                         }
                     } else {
-                        console.log('❌ Wrong! Clicked red shape');
+                        completed = true;
+                        console.log('❌ Missed hole clicked! FAILURE');
                         if (window.GameManager) {
                             window.GameManager.onChallengeComplete(false);
                         }
                     }
-                });
-                
-                container.appendChild(shape);
-                shapes.push(shape);
+                };
+
+                hole.addEventListener('pointerdown', handleWhack);
+                grid.appendChild(hole);
+                holes.push({ element: hole, handleWhack });
             }
 
+            let currentHole = null;
+            const showMole = () => {
+                if (currentHole) {
+                    currentHole.element.textContent = '';
+                    currentHole.element.dataset.active = 'false';
+                }
+                const next = holes[Math.floor(Math.random() * holes.length)];
+                next.element.textContent = '🐹';
+                next.element.dataset.active = 'true';
+                currentHole = next;
+            };
+
+            showMole();
+            const moleInterval = setInterval(() => {
+                if (!completed) showMole();
+            }, 700);
+
             return {
-                elements: shapes,
-                onSuccess: (element) => element.dataset.color !== 'red',
-                onFailure: (element) => element.dataset.color === 'red',
+                elements: holes.map(h => h.element),
+                cleanup: () => {
+                    clearInterval(moleInterval);
+                    holes.forEach((hole) => {
+                        hole.element.removeEventListener('pointerdown', hole.handleWhack);
+                    });
+                },
             };
         },
     };
@@ -497,93 +551,6 @@ const ChallengesModule = (() => {
     };
 
     /**
-     * Challenge 9: DON'T PANIC!
-     * Resist the urge to click for 3 seconds
-     */
-    const dontPanic = {
-        name: 'DON\'T PANIC!',
-        difficulty: 'medium',
-        duration: 4500,
-        render: (container) => {
-            container.innerHTML = '';
-
-            const instruction = document.createElement('div');
-            instruction.className = 'instruction-text';
-            instruction.textContent = 'DO NOT CLICK!';
-            instruction.style.fontSize = '24px';
-            instruction.style.marginBottom = '20px';
-            instruction.style.color = '#f85149';
-            instruction.style.fontWeight = 'bold';
-            container.appendChild(instruction);
-
-            const button = document.createElement('div');
-            button.className = 'panic-button';
-            button.style.width = '150px';
-            button.style.height = '150px';
-            button.style.margin = '20px auto';
-            button.style.borderRadius = '50%';
-            button.style.backgroundColor = '#f85149';
-            button.style.border = '3px solid #ff0000';
-            button.style.cursor = 'not-allowed';
-            button.style.boxShadow = '0 0 30px rgba(248, 81, 73, 0.8)';
-            button.style.display = 'flex';
-            button.style.alignItems = 'center';
-            button.style.justifyContent = 'center';
-            button.style.fontSize = '60px';
-            button.style.fontWeight = 'bold';
-            button.style.animation = 'pulse 1s ease-in-out infinite';
-            button.textContent = '⚠️';
-            container.appendChild(button);
-
-            const timer = document.createElement('div');
-            timer.className = 'panic-timer';
-            timer.style.fontSize = '48px';
-            timer.style.fontWeight = 'bold';
-            timer.style.marginTop = '30px';
-            timer.style.color = '#3fb950';
-            timer.style.textAlign = 'center';
-            timer.textContent = '3';
-            container.appendChild(timer);
-
-            let clicked = false;
-            let timeLeft = 3;
-
-            const handleClick = () => {
-                if (!clicked) {
-                    clicked = true;
-                    console.log('❌ Player clicked! FAILURE');
-                    if (window.GameManager) {
-                        window.GameManager.onChallengeComplete(false);
-                    }
-                }
-            };
-
-            button.addEventListener('click', handleClick);
-            button.addEventListener('touchstart', handleClick);
-
-            const timerInterval = setInterval(() => {
-                timeLeft--;
-                timer.textContent = Math.max(0, timeLeft);
-                
-                if (timeLeft <= 0) {
-                    clearInterval(timerInterval);
-                    if (!clicked) {
-                        console.log('✅ Player resisted! SUCCESS');
-                        if (window.GameManager) {
-                            window.GameManager.onChallengeComplete(true);
-                        }
-                    }
-                }
-            }, 1000);
-
-            return {
-                elements: [button, timer],
-                cleanup: () => clearInterval(timerInterval),
-            };
-        },
-    };
-
-    /**
      * Challenge 10: SLAP THE FLY
      * Click the fast-moving fly before time runs out
      */
@@ -763,165 +730,9 @@ const ChallengesModule = (() => {
         },
     };
 
-    /**
-     * Challenge 12: CATCH THE GEM
-     * Move basket to catch falling gem
-     */
-    /**
-     * Challenge 12: POP THE BALLOONS
-     * Tap 3 blue balloons before time runs out
-     */
-    const popTheBalloons = {
-        name: 'POP THE BALLOONS',
-        difficulty: 'medium',
-        duration: 5000,
-        render: (container) => {
-            container.innerHTML = '';
-
-            const instruction = document.createElement('div');
-            instruction.className = 'instruction-text';
-            instruction.textContent = 'POP 3 BLUE BALLOONS!';
-            instruction.style.fontSize = '18px';
-            instruction.style.marginBottom = '10px';
-            instruction.style.color = '#58a6ff';
-            instruction.style.fontWeight = 'bold';
-            instruction.style.textAlign = 'center';
-            container.appendChild(instruction);
-
-            const gameArea = document.createElement('div');
-            gameArea.style.width = '100%';
-            gameArea.style.height = '280px';
-            gameArea.style.position = 'relative';
-            gameArea.style.border = '2px dashed #58a6ff';
-            gameArea.style.borderRadius = '8px';
-            gameArea.style.backgroundColor = 'rgba(88, 166, 255, 0.05)';
-            gameArea.style.overflow = 'hidden';
-            gameArea.style.touchAction = 'manipulation';
-            container.appendChild(gameArea);
-
-            let popped = 0;
-            let completed = false;
-            const balloons = [];
-
-            // Create 5-6 balloons
-            const balloonCount = Math.random() > 0.5 ? 6 : 5;
-            const blueBalloonIndices = [];
-            
-            // Randomly select 3 positions for blue balloons
-            while (blueBalloonIndices.length < 3) {
-                const randomIndex = Math.floor(Math.random() * balloonCount);
-                if (!blueBalloonIndices.includes(randomIndex)) {
-                    blueBalloonIndices.push(randomIndex);
-                }
-            }
-
-            // Delay balloon positioning to ensure gameArea has rendered
-            setTimeout(() => {
-                for (let i = 0; i < balloonCount; i++) {
-                    const balloon = gameArea.children[i + 1]; // +1 to skip instruction
-                    if (!balloon) continue;
-
-                    const availWidth = gameArea.clientWidth || 300;
-                    const availHeight = gameArea.clientHeight || 280;
-
-                    balloon.style.left = Math.random() * Math.max(10, availWidth - 60) + 'px';
-                    balloon.style.top = Math.random() * Math.max(10, availHeight - 60) + 'px';
-                }
-            }, 50);
-
-            for (let i = 0; i < balloonCount; i++) {
-                const balloon = document.createElement('div');
-                const isBlue = blueBalloonIndices.includes(i);
-                balloon.textContent = isBlue ? '🔵' : '🔴';
-                balloon.style.position = 'absolute';
-                balloon.style.fontSize = '48px';
-                balloon.style.width = '60px';
-                balloon.style.height = '60px';
-                balloon.style.display = 'flex';
-                balloon.style.alignItems = 'center';
-                balloon.style.justifyContent = 'center';
-                balloon.style.cursor = 'pointer';
-                balloon.style.userSelect = 'none';
-                balloon.style.touchAction = 'manipulation';
-                balloon.style.left = '10px';
-                balloon.style.top = '10px';
-                balloon.dataset.isBlue = isBlue ? 'true' : 'false';
-                balloon.dataset.popped = 'false';
-
-                const handlePopBalloon = (e) => {
-                    if (completed) return;
-                    
-                    if (balloon.dataset.popped === 'true') return;
-                    balloon.dataset.popped = 'true';
-
-                    if (isBlue) {
-                        // Blue balloon popped
-                        balloon.textContent = '💨';
-                        balloon.style.fontSize = '32px';
-                        balloon.style.opacity = '0.5';
-                        popped++;
-                        console.log(`✅ Blue balloon popped! (${popped}/3)`);
-
-                        if (popped >= 3) {
-                            completed = true;
-                            console.log('✅ All balloons popped! SUCCESS');
-                            if (window.GameManager) {
-                                window.GameManager.onChallengeComplete(true);
-                            }
-                        }
-                    } else {
-                        // Red balloon popped - FAILURE
-                        completed = true;
-                        console.log('❌ Red balloon popped! FAILURE');
-                        if (window.GameManager) {
-                            window.GameManager.onChallengeComplete(false);
-                        }
-                    }
-                };
-
-                balloon.addEventListener('pointerdown', handlePopBalloon);
-                gameArea.appendChild(balloon);
-                balloons.push({ element: balloon, isBlue, handlePopBalloon });
-            }
-
-            // Floating animation for balloons
-            const floatInterval = setInterval(() => {
-                balloons.forEach((balloon) => {
-                    if (balloon.element.dataset.popped === 'false') {
-                        let currentTop = parseFloat(balloon.element.style.top);
-                        currentTop -= 1.5; // Float upward
-                        
-                        if (currentTop < -100) {
-                            // Balloon drifted off screen - FAILURE
-                            if (!completed) {
-                                completed = true;
-                                console.log('❌ Balloon drifted away! FAILURE');
-                                if (window.GameManager) {
-                                    window.GameManager.onChallengeComplete(false);
-                                }
-                            }
-                        }
-                        
-                        balloon.element.style.top = currentTop + 'px';
-                    }
-                });
-            }, 40);
-
-            return {
-                elements: balloons.map(b => b.element),
-                cleanup: () => {
-                    clearInterval(floatInterval);
-                    balloons.forEach((balloon) => {
-                        balloon.element.removeEventListener('pointerdown', balloon.handlePopBalloon);
-                    });
-                },
-            };
-        },
-    };
-
     // Array of all challenges
     const allChallenges = [
-        dontClickRed,
+        whackAMole,
         tapTheTarget,
         remember,
         quickMath,
@@ -929,10 +740,8 @@ const ChallengesModule = (() => {
         typeBackwards,
         oddOneOut,
         stopTheBar,
-        dontPanic,
         slapTheFly,
         defuseTheBomb,
-        popTheBalloons,
     ];
 
     /**
