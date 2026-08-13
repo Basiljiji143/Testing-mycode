@@ -104,6 +104,7 @@ const ChallengesModule = (() => {
                     if (!number) return; // pass over empty tiles freely
 
                     const value = parseInt(number, 10);
+                    console.log(`🔗 ZIP PATH: visited tile ${value}, expecting ${nextExpected}`);
                     if (value === nextExpected) {
                         markConnected();
                         nextExpected++;
@@ -140,9 +141,10 @@ const ChallengesModule = (() => {
 
                 tile.addEventListener('pointerdown', handlePointerDown);
                 tile.addEventListener('pointerenter', handlePointerEnter);
+                tile.addEventListener('click', visit); // fallback for browsers/webviews with pointer-event quirks
 
                 grid.appendChild(tile);
-                tiles.push({ element: tile, handlePointerDown, handlePointerEnter });
+                tiles.push({ element: tile, handlePointerDown, handlePointerEnter, visit });
             }
 
             const handlePointerUp = () => {
@@ -159,6 +161,7 @@ const ChallengesModule = (() => {
                     tiles.forEach((t) => {
                         t.element.removeEventListener('pointerdown', t.handlePointerDown);
                         t.element.removeEventListener('pointerenter', t.handlePointerEnter);
+                        t.element.removeEventListener('click', t.visit);
                     });
                 },
             };
