@@ -8,6 +8,7 @@ const TimerManager = (() => {
     let timerInterval = null;
     let isRunning = false;
     let onTimeUp = null;
+    let lastWarningSecond = -1;
     const GAME_DURATION = 60.0;
     const WARNING_THRESHOLD = 10;
     const UPDATE_INTERVAL = 50; // 50ms for smooth updates
@@ -100,9 +101,11 @@ const TimerManager = (() => {
                 timerBarFill.classList.add('warning');
             }
 
-            // Play warning tick once per second in warning zone
-            if (Math.floor(timeRemaining) !== Math.floor(timeRemaining + 0.05)) {
-                if (window.AudioEngine && !AudioEngine.getMuted()) {
+            // Play warning tick sound (only when crossing second thresholds)
+            const secondsRemaining = Math.ceil(timeRemaining);
+            if (secondsRemaining !== lastWarningSecond && window.AudioEngine) {
+                lastWarningSecond = secondsRemaining;
+                if (!AudioEngine.getMuted()) {
                     AudioEngine.playWarningTick();
                 }
             }
@@ -111,6 +114,7 @@ const TimerManager = (() => {
             if (timerBarFill) {
                 timerBarFill.classList.remove('warning');
             }
+            lastWarningSecond = -1;
         }
     };
 

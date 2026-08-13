@@ -91,11 +91,14 @@ const ScoreManager = (() => {
             message = '⚡ PERFECT! +' + points;
             floatingText.style.color = '#FFD700';
             floatingText.style.fontSize = '20px';
+            floatingText.style.fontWeight = '900';
         } else if (timeSpent < 2000) {
             message = '🔥 GREAT! +' + points;
-            floatingText.style.color = var('--success-color');
+            floatingText.style.color = '#3fb950';
+            floatingText.style.fontSize = '18px';
         } else if (timeSpent < 3000) {
             message = '✨ NICE! +' + points;
+            floatingText.style.color = '#58a6ff';
         }
 
         floatingText.textContent = message;
