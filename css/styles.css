@@ -25,6 +25,7 @@ body {
     min-height: 100vh;
     user-select: none;
     overflow: hidden;
+    touch-action: manipulation;
 }
 
 #app {
@@ -378,6 +379,7 @@ body {
     justify-content: center;
     padding: 20px;
     position: relative;
+    touch-action: manipulation;
 }
 
 .challenge-prompt {
@@ -410,6 +412,7 @@ body {
     justify-content: center;
     align-items: center;
     gap: 15px;
+    touch-action: manipulation;
 }
 
 /* ===== SHAPE & CLICKABLE ELEMENTS ===== */

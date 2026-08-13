@@ -21,7 +21,7 @@ A high-adrenaline, WarioWare-style arcade game built with pure HTML5, CSS3, and 
     9. **DON'T PANIC!** (Medium) - Resist the urge to click a giant red button for 3 seconds
     10. **SLAP THE FLY** (Hard) - Click the fast-moving fly before it escapes (3.5s)
     11. **DEFUSE THE BOMB** (Hard) - Stroop Effect: Cut the correct wire despite color confusion
-    12. **CATCH THE GEM** (Medium) - Move basket with arrow keys/mouse to catch falling gem
+    12. **POP THE BALLOONS** (Medium) - Tap 3 blue balloons while avoiding red ones (pointerdown mobile optimized)
 
 - **Zero Repetition Logic**: 
   - Smart deck shuffle ensures NO challenge repeats during a 60-second session

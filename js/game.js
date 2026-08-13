@@ -35,14 +35,18 @@ const GameManager = (() => {
     };
 
     /**
-     * Setup event listeners
+     * Setup event listeners (only once)
      */
     const setupEventListeners = () => {
         const restartBtn = document.getElementById('restart-btn');
         if (restartBtn) {
-            restartBtn.addEventListener('click', () => {
-                resetGame();
-                showWelcomeScreen();
+            // Remove old listeners to prevent duplicates
+            restartBtn.replaceWith(restartBtn.cloneNode(true));
+            const newRestartBtn = document.getElementById('restart-btn');
+            
+            newRestartBtn.addEventListener('click', () => {
+                console.log('🎮 Play Again clicked - full reset');
+                resetGameForReplay();
             });
         }
     };
@@ -367,7 +371,50 @@ const GameManager = (() => {
     };
 
     /**
-     * Reset game for play again
+     * Complete game reset for replay - bypasses welcome screen
+     */
+    const resetGameForReplay = () => {
+        console.log('🎮 Performing complete reset for replay...');
+        
+        // 1. Stop timer and clear any active intervals
+        TimerManager.stop();
+        TimerManager.reset();
+        clearChallengeTimeout();
+        
+        // 2. Reset game state
+        lives = MAX_LIVES;
+        challengesCompleted = 0;
+        currentChallenge = null;
+        challengeStartTime = 0;
+        isAutoSkipping = false;
+        currentChallengeState = null;
+        updateLivesDisplay();
+        ScoreManager.reset();
+        ChallengesModule.resetPool();
+        
+        // 3. Hide all screens
+        const gameOverScreen = document.getElementById('game-over-screen');
+        const welcomeScreen = document.getElementById('welcome-screen');
+        const countdownScreen = document.getElementById('countdown-screen');
+        const challengeArena = document.getElementById('challenge-arena');
+        const hud = document.getElementById('hud');
+        const timerBar = document.getElementById('timer-bar');
+        
+        gameOverScreen.classList.add('hidden');
+        welcomeScreen.classList.add('hidden');
+        challengeArena.classList.add('hidden');
+        
+        // 4. Show countdown screen and start countdown directly
+        countdownScreen.classList.remove('hidden');
+        hud.classList.remove('hidden');
+        timerBar.classList.remove('hidden');
+        
+        console.log('✅ Reset complete, starting countdown...');
+        startCountdown();
+    };
+
+    /**
+     * Reset game to WELCOME state for replay
      */
     const resetGame = () => {
         AudioEngine.playClick();

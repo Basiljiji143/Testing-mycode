@@ -61,6 +61,7 @@ const TimerManager = (() => {
     const reset = () => {
         stop();
         timeRemaining = GAME_DURATION;
+        lastWarningSecond = -1;
         updateDisplay();
     };
 

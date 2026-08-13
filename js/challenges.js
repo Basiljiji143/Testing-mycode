@@ -767,8 +767,12 @@ const ChallengesModule = (() => {
      * Challenge 12: CATCH THE GEM
      * Move basket to catch falling gem
      */
-    const catchTheGem = {
-        name: 'CATCH THE GEM',
+    /**
+     * Challenge 12: POP THE BALLOONS
+     * Tap 3 blue balloons before time runs out
+     */
+    const popTheBalloons = {
+        name: 'POP THE BALLOONS',
         difficulty: 'medium',
         duration: 5000,
         render: (container) => {
@@ -776,154 +780,126 @@ const ChallengesModule = (() => {
 
             const instruction = document.createElement('div');
             instruction.className = 'instruction-text';
-            instruction.textContent = 'CATCH IT! Use Arrow Keys or Mouse';
-            instruction.style.fontSize = '14px';
+            instruction.textContent = 'POP 3 BLUE BALLOONS!';
+            instruction.style.fontSize = '18px';
             instruction.style.marginBottom = '10px';
-            instruction.style.color = '#d29922';
+            instruction.style.color = '#58a6ff';
+            instruction.style.fontWeight = 'bold';
             instruction.style.textAlign = 'center';
             container.appendChild(instruction);
 
             const gameArea = document.createElement('div');
             gameArea.style.width = '100%';
-            gameArea.style.height = '320px';
+            gameArea.style.height = '280px';
             gameArea.style.position = 'relative';
-            gameArea.style.border = '2px solid #d29922';
+            gameArea.style.border = '2px dashed #58a6ff';
             gameArea.style.borderRadius = '8px';
-            gameArea.style.backgroundColor = 'rgba(210, 153, 34, 0.05)';
+            gameArea.style.backgroundColor = 'rgba(88, 166, 255, 0.05)';
             gameArea.style.overflow = 'hidden';
+            gameArea.style.touchAction = 'manipulation';
             container.appendChild(gameArea);
 
-            // Gem
-            const gem = document.createElement('div');
-            gem.textContent = '💎';
-            gem.style.position = 'absolute';
-            gem.style.fontSize = '32px';
-            gem.style.width = '40px';
-            gem.style.height = '40px';
-            gem.style.left = '50%';
-            gem.style.top = '10px';
-            gem.style.transform = 'translateX(-50%)';
-            gameArea.appendChild(gem);
+            let popped = 0;
+            let completed = false;
+            const balloons = [];
 
-            // Basket
-            const basket = document.createElement('div');
-            basket.textContent = '🧺';
-            basket.style.position = 'absolute';
-            basket.style.fontSize = '40px';
-            basket.style.width = '50px';
-            basket.style.height = '50px';
-            basket.style.bottom = '10px';
-            basket.style.left = '50%';
-            basket.style.transform = 'translateX(-50%)';
-            basket.style.userSelect = 'none';
-            basket.style.cursor = 'move';
-            gameArea.appendChild(basket);
-
-            let gemY = 10;
-            let basketX = gameArea.clientWidth / 2 - 25;
-            let caught = false;
-            let gameAreaRect = gameArea.getBoundingClientRect();
-
-            // Keyboard controls
-            const keyPressed = {};
-            const handleKeyDown = (e) => {
-                if (e.key === 'ArrowLeft') {
-                    keyPressed['left'] = true;
-                    e.preventDefault();
+            // Create 5-6 balloons
+            const balloonCount = Math.random() > 0.5 ? 6 : 5;
+            const blueBalloonIndices = [];
+            
+            // Randomly select 3 positions for blue balloons
+            while (blueBalloonIndices.length < 3) {
+                const randomIndex = Math.floor(Math.random() * balloonCount);
+                if (!blueBalloonIndices.includes(randomIndex)) {
+                    blueBalloonIndices.push(randomIndex);
                 }
-                if (e.key === 'ArrowRight') {
-                    keyPressed['right'] = true;
-                    e.preventDefault();
-                }
-            };
+            }
 
-            const handleKeyUp = (e) => {
-                if (e.key === 'ArrowLeft') keyPressed['left'] = false;
-                if (e.key === 'ArrowRight') keyPressed['right'] = false;
-            };
+            for (let i = 0; i < balloonCount; i++) {
+                const balloon = document.createElement('div');
+                const isBlue = blueBalloonIndices.includes(i);
+                balloon.textContent = isBlue ? '🔵' : '🔴';
+                balloon.style.position = 'absolute';
+                balloon.style.fontSize = '48px';
+                balloon.style.width = '60px';
+                balloon.style.height = '60px';
+                balloon.style.display = 'flex';
+                balloon.style.alignItems = 'center';
+                balloon.style.justifyContent = 'center';
+                balloon.style.cursor = 'pointer';
+                balloon.style.userSelect = 'none';
+                balloon.style.touchAction = 'manipulation';
+                balloon.style.left = Math.random() * (gameArea.clientWidth - 60) + 'px';
+                balloon.style.top = Math.random() * (gameArea.clientHeight - 60) + 'px';
+                balloon.dataset.isBlue = isBlue ? 'true' : 'false';
+                balloon.dataset.popped = 'false';
 
-            // Mouse/touch controls
-            const handleMouseMove = (e) => {
-                const rect = gameArea.getBoundingClientRect();
-                basketX = e.clientX - rect.left - 25;
-                basketX = Math.max(0, Math.min(basketX, rect.width - 50));
-                basket.style.left = (basketX + 25) + 'px';
-            };
+                const handlePopBalloon = (e) => {
+                    if (completed) return;
+                    
+                    if (balloon.dataset.popped === 'true') return;
+                    balloon.dataset.popped = 'true';
 
-            const handleTouchMove = (e) => {
-                const rect = gameArea.getBoundingClientRect();
-                basketX = e.touches[0].clientX - rect.left - 25;
-                basketX = Math.max(0, Math.min(basketX, rect.width - 50));
-                basket.style.left = (basketX + 25) + 'px';
-            };
+                    if (isBlue) {
+                        // Blue balloon popped
+                        balloon.textContent = '💨';
+                        balloon.style.fontSize = '32px';
+                        balloon.style.opacity = '0.5';
+                        popped++;
+                        console.log(`✅ Blue balloon popped! (${popped}/3)`);
 
-            document.addEventListener('keydown', handleKeyDown);
-            document.addEventListener('keyup', handleKeyUp);
-            gameArea.addEventListener('mousemove', handleMouseMove);
-            gameArea.addEventListener('touchmove', handleTouchMove);
-
-            // Game loop
-            const gameInterval = setInterval(() => {
-                if (caught) return;
-
-                // Keyboard movement
-                if (keyPressed['left']) {
-                    basketX = Math.max(0, basketX - 15);
-                }
-                if (keyPressed['right']) {
-                    basketX = Math.min(gameArea.clientWidth - 50, basketX + 15);
-                }
-                basket.style.left = (basketX + 25) + 'px';
-
-                // Move gem down
-                gemY += 8;
-                gem.style.top = gemY + 'px';
-
-                // Check collision
-                const gemRect = gem.getBoundingClientRect();
-                const basketRect = basket.getBoundingClientRect();
-                const gameRect = gameArea.getBoundingClientRect();
-
-                const gemX = basketX + 5;
-
-                if (
-                    gemY + 40 >= gameArea.clientHeight - 50 &&
-                    gemY <= gameArea.clientHeight - 20 &&
-                    gemX + 30 >= basketX &&
-                    gemX <= basketX + 50
-                ) {
-                    caught = true;
-                    clearInterval(gameInterval);
-                    document.removeEventListener('keydown', handleKeyDown);
-                    document.removeEventListener('keyup', handleKeyUp);
-                    gameArea.removeEventListener('mousemove', handleMouseMove);
-                    gameArea.removeEventListener('touchmove', handleTouchMove);
-                    console.log('✅ Gem caught! SUCCESS');
-                    if (window.GameManager) {
-                        window.GameManager.onChallengeComplete(true);
+                        if (popped >= 3) {
+                            completed = true;
+                            console.log('✅ All balloons popped! SUCCESS');
+                            if (window.GameManager) {
+                                window.GameManager.onChallengeComplete(true);
+                            }
+                        }
+                    } else {
+                        // Red balloon popped - FAILURE
+                        completed = true;
+                        console.log('❌ Red balloon popped! FAILURE');
+                        if (window.GameManager) {
+                            window.GameManager.onChallengeComplete(false);
+                        }
                     }
-                } else if (gemY > gameArea.clientHeight) {
-                    caught = true;
-                    clearInterval(gameInterval);
-                    document.removeEventListener('keydown', handleKeyDown);
-                    document.removeEventListener('keyup', handleKeyUp);
-                    gameArea.removeEventListener('mousemove', handleMouseMove);
-                    gameArea.removeEventListener('touchmove', handleTouchMove);
-                    console.log('❌ Gem hit ground! FAILURE');
-                    if (window.GameManager) {
-                        window.GameManager.onChallengeComplete(false);
+                };
+
+                balloon.addEventListener('pointerdown', handlePopBalloon);
+                gameArea.appendChild(balloon);
+                balloons.push({ element: balloon, isBlue, handlePopBalloon });
+            }
+
+            // Floating animation for balloons
+            const floatInterval = setInterval(() => {
+                balloons.forEach((balloon) => {
+                    if (balloon.element.dataset.popped === 'false') {
+                        let currentTop = parseFloat(balloon.element.style.top);
+                        currentTop -= 1.5; // Float upward
+                        
+                        if (currentTop < -100) {
+                            // Balloon drifted off screen - FAILURE
+                            if (!completed) {
+                                completed = true;
+                                console.log('❌ Balloon drifted away! FAILURE');
+                                if (window.GameManager) {
+                                    window.GameManager.onChallengeComplete(false);
+                                }
+                            }
+                        }
+                        
+                        balloon.element.style.top = currentTop + 'px';
                     }
-                }
-            }, 30);
+                });
+            }, 40);
 
             return {
-                elements: [gem, basket],
+                elements: balloons.map(b => b.element),
                 cleanup: () => {
-                    clearInterval(gameInterval);
-                    document.removeEventListener('keydown', handleKeyDown);
-                    document.removeEventListener('keyup', handleKeyUp);
-                    gameArea.removeEventListener('mousemove', handleMouseMove);
-                    gameArea.removeEventListener('touchmove', handleTouchMove);
+                    clearInterval(floatInterval);
+                    balloons.forEach((balloon) => {
+                        balloon.element.removeEventListener('pointerdown', balloon.handlePopBalloon);
+                    });
                 },
             };
         },
@@ -942,7 +918,7 @@ const ChallengesModule = (() => {
         dontPanic,
         slapTheFly,
         defuseTheBomb,
-        catchTheGem,
+        popTheBalloons,
     ];
 
     /**
