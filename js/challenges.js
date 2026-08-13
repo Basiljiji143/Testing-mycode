@@ -61,13 +61,8 @@ const ChallengesModule = (() => {
                         if (window.GameManager) {
                             window.GameManager.onChallengeComplete(true);
                         }
-                    } else {
-                        completed = true;
-                        console.log('❌ Missed hole clicked! FAILURE');
-                        if (window.GameManager) {
-                            window.GameManager.onChallengeComplete(false);
-                        }
                     }
+                    // Missing the mole (clicking an empty hole) is harmless - just keep trying
                 };
 
                 hole.addEventListener('pointerdown', handleWhack);
@@ -90,7 +85,7 @@ const ChallengesModule = (() => {
             showMole();
             const moleInterval = setInterval(() => {
                 if (!completed) showMole();
-            }, 700);
+            }, 800);
 
             return {
                 elements: holes.map(h => h.element),

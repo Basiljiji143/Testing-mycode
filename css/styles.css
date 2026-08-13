@@ -22,17 +22,17 @@ body {
     display: flex;
     justify-content: center;
     align-items: center;
-    min-height: 100vh;
+    height: 100vh;
+    height: 100dvh;
     user-select: none;
     overflow: hidden;
     touch-action: manipulation;
 }
 
 #app {
-    width: 100%;
-    max-width: 500px;
-    height: 90vh;
-    max-height: 800px;
+    width: 500px;
+    height: 800px;
+    flex-shrink: 0;
     background: var(--card-bg);
     border-radius: 16px;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
@@ -40,6 +40,7 @@ body {
     flex-direction: column;
     overflow: hidden;
     position: relative;
+    transform-origin: center center;
 }
 
 .game-header {
@@ -888,15 +889,8 @@ body {
 }
 
 /* ===== RESPONSIVE DESIGN ===== */
-
-/* ===== RESPONSIVE DESIGN ===== */
+/* #app is a fixed 500x800 design canvas scaled to fit any viewport via js/scale.js */
 @media (max-width: 600px) {
-    #app {
-        max-width: 100%;
-        height: 100vh;
-        border-radius: 0;
-    }
-
     .title {
         font-size: 24px;
     }
