@@ -71,12 +71,14 @@ const GameManager = (() => {
         const challengeArena = document.getElementById('challenge-arena');
         const gameOverScreen = document.getElementById('game-over-screen');
         const hud = document.getElementById('hud');
+        const timerBar = document.getElementById('timer-bar');
 
         welcomeScreen.classList.remove('hidden');
         countdownScreen.classList.add('hidden');
         challengeArena.classList.add('hidden');
         gameOverScreen.classList.add('hidden');
         hud.classList.add('hidden');
+        if (timerBar) timerBar.classList.add('hidden');
 
         const nameInput = document.getElementById('player-name');
         if (nameInput) {
@@ -90,16 +92,19 @@ const GameManager = (() => {
      */
     const startCountdown = () => {
         console.log('🎮 GameManager: startCountdown() called');
+        AudioEngine.playClick();
         currentState = STATES.COUNTDOWN;
         const welcomeScreen = document.getElementById('welcome-screen');
         const countdownScreen = document.getElementById('countdown-screen');
         const hud = document.getElementById('hud');
+        const timerBar = document.getElementById('timer-bar');
 
-        console.log('Elements found:', { welcomeScreen, countdownScreen, hud });
+        console.log('Elements found:', { welcomeScreen, countdownScreen, hud, timerBar });
 
         welcomeScreen.classList.add('hidden');
         countdownScreen.classList.remove('hidden');
         hud.classList.remove('hidden');
+        timerBar.classList.remove('hidden');
 
         console.log('Showing countdown screen, hiding welcome screen');
 
@@ -109,6 +114,7 @@ const GameManager = (() => {
         const countdownInterval = setInterval(() => {
             countdownNumber.textContent = count;
             console.log('Countdown:', count);
+            AudioEngine.playClick();
             count--;
 
             if (count < 0) {
@@ -206,10 +212,13 @@ const GameManager = (() => {
         if (success) {
             // Calculate and add score
             const points = ScoreManager.calculatePoints(timeSpent, currentChallenge.difficulty, currentChallenge.duration);
-            ScoreManager.addScore(points);
+            ScoreManager.addScore(points, 0, 0, timeSpent);
             challengesCompleted++;
 
             console.log(`✅ Challenge PASSED: ${currentChallenge.name} in ${timeSpent}ms, +${points} points`);
+
+            // Audio feedback
+            AudioEngine.playSuccess();
 
             // Visual feedback
             const arena = document.getElementById('challenge-arena');
@@ -218,6 +227,15 @@ const GameManager = (() => {
         } else {
             // Lose a life
             console.log(`❌ Challenge FAILED: ${currentChallenge.name} in ${timeSpent}ms`);
+
+            // Audio feedback
+            AudioEngine.playFailure();
+
+            // Visual feedback - screen shake
+            const arena = document.getElementById('challenge-arena');
+            arena.classList.add('shake');
+            setTimeout(() => arena.classList.remove('shake'), 400);
+
             loseLife();
         }
 
@@ -243,6 +261,11 @@ const GameManager = (() => {
     const loseLife = () => {
         lives--;
         updateLivesDisplay();
+        
+        // Play warning sound if this is the last life
+        if (lives === 0) {
+            AudioEngine.playFailure();
+        }
 
         if (lives <= 0) {
             // Game over due to no lives
@@ -271,11 +294,16 @@ const GameManager = (() => {
         TimerManager.stop();
         clearChallengeTimeout();
 
+        // Play game over sound
+        AudioEngine.playGameOver();
+
         const challengeArena = document.getElementById('challenge-arena');
         const gameOverScreen = document.getElementById('game-over-screen');
+        const timerBar = document.getElementById('timer-bar');
 
         challengeArena.classList.add('hidden');
         gameOverScreen.classList.remove('hidden');
+        timerBar.classList.add('hidden');
 
         // Update game over screen
         const finalScore = ScoreManager.getScore();
@@ -284,6 +312,15 @@ const GameManager = (() => {
         document.getElementById('final-player-name').textContent = `${playerName} - Final Score: ${finalScore}`;
         document.getElementById('final-score').textContent = finalScore.toString();
         document.getElementById('challenges-completed').textContent = challengesCompleted.toString();
+
+        // Display badge
+        const badgeDisplay = document.getElementById('badge-display');
+        if (badgeDisplay) {
+            badgeDisplay.innerHTML = BadgeManager.formatBadgeHTML(finalScore, challengesCompleted);
+        }
+
+        // Display top 5 leaderboard
+        displayLeaderboard();
 
         // Update best score
         const isNewBest = LeaderboardManager.updateGameOverDisplay(finalScore);
@@ -298,9 +335,41 @@ const GameManager = (() => {
     };
 
     /**
+     * Display top 5 leaderboard on game over screen
+     */
+    const displayLeaderboard = () => {
+        const leaderboardList = document.getElementById('leaderboard-list');
+        if (!leaderboardList) return;
+
+        const topScores = LeaderboardManager.getTop5ForDisplay();
+        const currentScore = ScoreManager.getScore();
+        const currentPlayerName = PlayerManager.getPlayerName();
+
+        if (topScores.length === 0) {
+            leaderboardList.innerHTML = '<div class="leaderboard-empty">No scores yet. Play to create history!</div>';
+            return;
+        }
+
+        const medalIcons = ['🥇', '🥈', '🥉', '4️⃣', '5️⃣'];
+        const medalClasses = ['gold', 'silver', 'bronze', '', ''];
+
+        leaderboardList.innerHTML = topScores.map((entry, index) => {
+            const isPersonal = entry.playerName === currentPlayerName && entry.score === currentScore;
+            return `
+                <div class="leaderboard-entry ${isPersonal ? 'personal' : ''}">
+                    <span class="leaderboard-rank ${medalClasses[index]}">${medalIcons[index]}</span>
+                    <span class="leaderboard-name">${entry.playerName}</span>
+                    <span class="leaderboard-score">${entry.score}</span>
+                </div>
+            `;
+        }).join('');
+    };
+
+    /**
      * Reset game for play again
      */
     const resetGame = () => {
+        AudioEngine.playClick();
         currentState = STATES.WELCOME;
         resetGameState();
     };
@@ -349,6 +418,8 @@ globalThis.GameManager = GameManager;
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
         console.log('🎮 DOM ready, initializing all managers...');
+        AudioEngine.init();
+        AudioEngine.initMuteButton();
         PlayerManager.init();
         TimerManager.init();
         ScoreManager.init();
@@ -358,6 +429,8 @@ if (document.readyState === 'loading') {
     });
 } else {
     console.log('🎮 DOM already loaded, initializing all managers...');
+    AudioEngine.init();
+    AudioEngine.initMuteButton();
     PlayerManager.init();
     TimerManager.init();
     ScoreManager.init();

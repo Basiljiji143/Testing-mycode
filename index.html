@@ -11,6 +11,7 @@
         <!-- HEADER / BRANDING -->
         <header class="game-header">
             <span class="brand">WELCOME TO GAMECRAFT</span>
+            <span id="mute-btn" class="mute-button">🔊 Sound</span>
             <span id="player-tag" class="player-tag">Player: Guest</span>
         </header>
 
@@ -30,6 +31,11 @@
                     <span class="hud-label">SCORE</span>
                     <span id="score-display" class="hud-value score">0</span>
                 </div>
+            </div>
+
+            <!-- COUNTDOWN TIMER BAR -->
+            <div id="timer-bar" class="timer-bar hidden">
+                <div id="timer-bar-fill" class="timer-bar-fill"></div>
             </div>
 
             <!-- WELCOME / NAME CAPTURE SCREEN -->
@@ -72,10 +78,21 @@
                 <h2 id="game-over-title" class="title-lg">TIME'S UP!</h2>
                 <p id="final-player-name" class="player-highlight"></p>
                 
+                <!-- BADGE DISPLAY -->
+                <div id="badge-display" class="badge-display"></div>
+                
                 <div class="stats-card">
                     <div class="stat-row"><span>Final Score:</span><strong id="final-score">0</strong></div>
                     <div class="stat-row"><span>Best Score:</span><strong id="best-score">0</strong></div>
                     <div class="stat-row"><span>Challenges Survived:</span><strong id="challenges-completed">0</strong></div>
+                </div>
+
+                <!-- TOP 5 LOCAL LEADERBOARD -->
+                <div id="leaderboard-display" class="leaderboard-display">
+                    <h3 class="leaderboard-title">🏆 TOP 5 LOCAL LEADERBOARD</h3>
+                    <div id="leaderboard-list" class="leaderboard-list">
+                        <!-- Populated by JavaScript -->
+                    </div>
                 </div>
 
                 <div class="action-buttons">
@@ -86,10 +103,12 @@
     </div>
 
     <!-- JAVASCRIPT MODULES -->
+    <script src="js/audio.js"></script>
     <script src="js/player.js"></script>
     <script src="js/timer.js"></script>
     <script src="js/score.js"></script>
     <script src="js/leaderboard.js"></script>
+    <script src="js/badges.js"></script>
     <script src="js/challenges.js"></script>
     <script src="js/game.js"></script>
 </body>

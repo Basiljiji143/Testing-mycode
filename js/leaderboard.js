@@ -95,23 +95,19 @@ const LeaderboardManager = (() => {
     };
 
     /**
-     * Get top 10 scores (local leaderboard)
-     * Recommended for tournament/event tracking
-     * @returns {Array} - Top 10 games sorted by score (highest first)
+     * Get top 5 scores formatted for display on game over screen
+     * @returns {Array} - Top 5 games with formatting info
      */
-    const getTopScores = () => {
+    const getTop5ForDisplay = () => {
         const stats = getAllStats();
         return stats
             .sort((a, b) => (b.score || 0) - (a.score || 0))
-            .slice(0, 10)
+            .slice(0, 5)
             .map((stat, index) => ({
                 rank: index + 1,
-                playerName: stat.playerName,
-                score: stat.score,
-                challengesCompleted: stat.challengesCompleted,
+                playerName: stat.playerName || 'Unknown',
+                score: stat.score || 0,
                 timestamp: stat.timestamp,
-                date: new Date(stat.timestamp).toLocaleDateString(),
-                time: new Date(stat.timestamp).toLocaleTimeString(),
             }));
     };
 
@@ -186,6 +182,7 @@ const LeaderboardManager = (() => {
         getAverageScore,
         getTotalGames,
         getTopScores,
+        getTop5ForDisplay,
         clearAll,
         updateGameOverDisplay,
     };

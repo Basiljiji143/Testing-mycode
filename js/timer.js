@@ -76,20 +76,41 @@ const TimerManager = (() => {
     const isTimerRunning = () => isRunning;
 
     /**
-     * Update timer display in HUD
+     * Update timer display in HUD and progress bar
      */
     const updateDisplay = () => {
         const timerDisplay = document.getElementById('timer-display');
+        const timerBarFill = document.getElementById('timer-bar-fill');
+
         if (!timerDisplay) return;
 
         const displayValue = timeRemaining.toFixed(1);
         timerDisplay.textContent = `${displayValue}s`;
 
+        // Update timer bar width (0-100%)
+        if (timerBarFill) {
+            const percentage = (timeRemaining / GAME_DURATION) * 100;
+            timerBarFill.style.width = `${percentage}%`;
+        }
+
         // Apply warning styling when <= 10 seconds
         if (timeRemaining <= WARNING_THRESHOLD && timeRemaining > 0) {
             timerDisplay.classList.add('warning');
+            if (timerBarFill) {
+                timerBarFill.classList.add('warning');
+            }
+
+            // Play warning tick once per second in warning zone
+            if (Math.floor(timeRemaining) !== Math.floor(timeRemaining + 0.05)) {
+                if (window.AudioEngine && !AudioEngine.getMuted()) {
+                    AudioEngine.playWarningTick();
+                }
+            }
         } else {
             timerDisplay.classList.remove('warning');
+            if (timerBarFill) {
+                timerBarFill.classList.remove('warning');
+            }
         }
     };
 

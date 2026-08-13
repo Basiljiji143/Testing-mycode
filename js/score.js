@@ -36,12 +36,17 @@ const ScoreManager = (() => {
      * @param {number} x - X coordinate for floating text
      * @param {number} y - Y coordinate for floating text
      */
-    const addScore = (points, x = 0, y = 0) => {
+    const addScore = (points, x = 0, y = 0, timeSpent = 0) => {
         if (points < 0) points = 0;
         currentScore += points;
         updateDisplay();
         if (x > 0 && y > 0) {
-            showFloatingText(points, x, y);
+            showFloatingText(points, x, y, timeSpent);
+        } else {
+            // Show floating text at center of screen if no coordinates provided
+            const centerX = window.innerWidth / 2;
+            const centerY = window.innerHeight / 2;
+            showFloatingText(points, centerX, centerY, timeSpent);
         }
     };
 
@@ -74,11 +79,26 @@ const ScoreManager = (() => {
      * @param {number} points - Points to display
      * @param {number} x - X coordinate
      * @param {number} y - Y coordinate
+     * @param {number} timeSpent - Time spent (for perfect bonuses)
      */
-    const showFloatingText = (points, x, y) => {
+    const showFloatingText = (points, x, y, timeSpent = 0) => {
         const floatingText = document.createElement('div');
         floatingText.className = 'floating-text';
-        floatingText.textContent = `+${points} PTS`;
+
+        // Determine bonus message based on speed
+        let message = `+${points} PTS`;
+        if (timeSpent < 1000) {
+            message = '⚡ PERFECT! +' + points;
+            floatingText.style.color = '#FFD700';
+            floatingText.style.fontSize = '20px';
+        } else if (timeSpent < 2000) {
+            message = '🔥 GREAT! +' + points;
+            floatingText.style.color = var('--success-color');
+        } else if (timeSpent < 3000) {
+            message = '✨ NICE! +' + points;
+        }
+
+        floatingText.textContent = message;
         floatingText.style.left = `${x}px`;
         floatingText.style.top = `${y}px`;
 
