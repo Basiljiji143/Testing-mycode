@@ -5,19 +5,20 @@
 
 const ChallengesModule = (() => {
     /**
-     * Challenge: NUMBER RUSH
-     * Tap the numbers 1 through 5 in ascending order, scattered randomly
+     * Challenge: ZIP PATH
+     * Connect the numbers 1 -> 2 -> 3 -> 4 in order on a 4x4 grid by
+     * tapping each tile in sequence, or dragging/swiping across them.
      */
-    const numberRush = {
-        name: 'NUMBER RUSH',
-        difficulty: 'easy',
-        duration: 6000,
+    const zipPath = {
+        name: 'ZIP PATH',
+        difficulty: 'medium',
+        duration: 4000,
         render: (container) => {
             container.innerHTML = '';
 
             const instruction = document.createElement('div');
             instruction.className = 'instruction-text';
-            instruction.textContent = 'TAP 1 → 5 IN ORDER!';
+            instruction.textContent = 'ZIP 1 → 2 → 3 → 4!';
             instruction.style.fontSize = '18px';
             instruction.style.marginBottom = '10px';
             instruction.style.color = '#58a6ff';
@@ -25,83 +26,139 @@ const ChallengesModule = (() => {
             instruction.style.textAlign = 'center';
             container.appendChild(instruction);
 
-            const arena = document.createElement('div');
-            arena.style.width = '100%';
-            arena.style.height = '280px';
-            arena.style.position = 'relative';
-            arena.style.border = '2px dashed rgba(88, 166, 255, 0.4)';
-            arena.style.borderRadius = '8px';
-            arena.style.backgroundColor = 'rgba(88, 166, 255, 0.05)';
-            container.appendChild(arena);
+            const grid = document.createElement('div');
+            grid.style.display = 'grid';
+            grid.style.gridTemplateColumns = 'repeat(4, 1fr)';
+            grid.style.gridTemplateRows = 'repeat(4, 1fr)';
+            grid.style.gap = '8px';
+            grid.style.width = '100%';
+            grid.style.maxWidth = '280px';
+            grid.style.height = '280px';
+            grid.style.margin = '0 auto';
+            grid.style.touchAction = 'none';
+            container.appendChild(grid);
+
+            // Pick 4 cells connected via an adjacency walk so the path always makes sense
+            const ROWS = 4;
+            const COLS = 4;
+            const pickPath = () => {
+                const visited = new Set();
+                const path = [[Math.floor(Math.random() * ROWS), Math.floor(Math.random() * COLS)]];
+                visited.add(`${path[0][0]},${path[0][1]}`);
+
+                while (path.length < 4) {
+                    const [r, c] = path[path.length - 1];
+                    const neighbors = [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]]
+                        .filter(([nr, nc]) => nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && !visited.has(`${nr},${nc}`));
+
+                    if (neighbors.length === 0) {
+                        return null; // dead end, caller will retry
+                    }
+                    const next = neighbors[Math.floor(Math.random() * neighbors.length)];
+                    path.push(next);
+                    visited.add(`${next[0]},${next[1]}`);
+                }
+                return path.map(([r, c]) => r * COLS + c);
+            };
+
+            let numberCells;
+            do {
+                numberCells = pickPath();
+            } while (!numberCells);
 
             let completed = false;
             let nextExpected = 1;
-            const buttons = [];
+            let pointerDown = false;
+            const tiles = [];
 
-            // Randomly scattered, non-overlapping-ish positions for 1-5
-            const positions = [];
-            for (let i = 0; i < 5; i++) {
-                positions.push({
-                    left: 10 + Math.random() * 75,
-                    top: 10 + Math.random() * 75,
-                });
-            }
+            for (let i = 0; i < ROWS * COLS; i++) {
+                const tile = document.createElement('div');
+                const numberIndex = numberCells.indexOf(i);
+                const number = numberIndex >= 0 ? (numberIndex + 1).toString() : '';
+                tile.textContent = number;
+                tile.dataset.number = number;
+                tile.style.width = '100%';
+                tile.style.height = '100%';
+                tile.style.borderRadius = '8px';
+                tile.style.backgroundColor = 'rgba(88, 166, 255, 0.08)';
+                tile.style.border = '2px solid rgba(88, 166, 255, 0.25)';
+                tile.style.display = 'flex';
+                tile.style.alignItems = 'center';
+                tile.style.justifyContent = 'center';
+                tile.style.fontSize = '20px';
+                tile.style.fontWeight = 'bold';
+                tile.style.color = '#f0f6fc';
+                tile.style.cursor = 'pointer';
+                tile.style.userSelect = 'none';
+                tile.style.touchAction = 'none';
+                tile.style.transition = 'background-color 0.15s, box-shadow 0.15s';
 
-            for (let num = 1; num <= 5; num++) {
-                const btn = document.createElement('div');
-                btn.textContent = num.toString();
-                btn.style.position = 'absolute';
-                btn.style.left = positions[num - 1].left + '%';
-                btn.style.top = positions[num - 1].top + '%';
-                btn.style.width = '50px';
-                btn.style.height = '50px';
-                btn.style.borderRadius = '50%';
-                btn.style.backgroundColor = 'rgba(88, 166, 255, 0.15)';
-                btn.style.border = '2px solid #58a6ff';
-                btn.style.display = 'flex';
-                btn.style.alignItems = 'center';
-                btn.style.justifyContent = 'center';
-                btn.style.fontSize = '22px';
-                btn.style.fontWeight = 'bold';
-                btn.style.color = '#f0f6fc';
-                btn.style.cursor = 'pointer';
-                btn.style.userSelect = 'none';
-                btn.style.touchAction = 'manipulation';
+                const markConnected = () => {
+                    tile.style.backgroundColor = 'rgba(63, 185, 80, 0.5)';
+                    tile.style.border = '2px solid #3fb950';
+                    tile.style.boxShadow = '0 0 12px #3fb950, 0 0 24px rgba(63, 185, 80, 0.6)';
+                };
 
-                const handleTap = () => {
+                const visit = () => {
                     if (completed) return;
+                    if (!number) return; // pass over empty tiles freely
 
-                    if (num === nextExpected) {
-                        btn.style.backgroundColor = 'rgba(63, 185, 80, 0.4)';
-                        btn.style.borderColor = '#3fb950';
+                    const value = parseInt(number, 10);
+                    if (value === nextExpected) {
+                        markConnected();
                         nextExpected++;
 
-                        if (nextExpected > 5) {
+                        if (nextExpected > 4) {
                             completed = true;
-                            console.log('✅ All numbers tapped in order! SUCCESS');
+                            console.log('✅ ZIP PATH complete! SUCCESS');
                             if (window.GameManager) {
                                 window.GameManager.onChallengeComplete(true);
                             }
                         }
-                    } else {
+                    } else if (value > nextExpected) {
                         completed = true;
-                        console.log('❌ Wrong number tapped! FAILURE');
+                        console.log('❌ ZIP PATH out of order! FAILURE');
                         if (window.GameManager) {
                             window.GameManager.onChallengeComplete(false);
                         }
                     }
+                    // Re-touching an already-connected number is harmless
                 };
 
-                btn.addEventListener('click', handleTap);
-                arena.appendChild(btn);
-                buttons.push({ element: btn, handleTap });
+                const handlePointerDown = (e) => {
+                    pointerDown = true;
+                    // Release implicit touch capture so pointerenter fires on other tiles while dragging
+                    if (tile.releasePointerCapture) {
+                        try { tile.releasePointerCapture(e.pointerId); } catch (err) { /* no-op */ }
+                    }
+                    visit();
+                };
+
+                const handlePointerEnter = () => {
+                    if (pointerDown) visit();
+                };
+
+                tile.addEventListener('pointerdown', handlePointerDown);
+                tile.addEventListener('pointerenter', handlePointerEnter);
+
+                grid.appendChild(tile);
+                tiles.push({ element: tile, handlePointerDown, handlePointerEnter });
             }
 
+            const handlePointerUp = () => {
+                pointerDown = false;
+            };
+            document.addEventListener('pointerup', handlePointerUp);
+            document.addEventListener('pointercancel', handlePointerUp);
+
             return {
-                elements: buttons.map(b => b.element),
+                elements: tiles.map(t => t.element),
                 cleanup: () => {
-                    buttons.forEach((b) => {
-                        b.element.removeEventListener('click', b.handleTap);
+                    document.removeEventListener('pointerup', handlePointerUp);
+                    document.removeEventListener('pointercancel', handlePointerUp);
+                    tiles.forEach((t) => {
+                        t.element.removeEventListener('pointerdown', t.handlePointerDown);
+                        t.element.removeEventListener('pointerenter', t.handlePointerEnter);
                     });
                 },
             };
@@ -736,7 +793,7 @@ const ChallengesModule = (() => {
 
     // Array of all challenges
     const allChallenges = [
-        numberRush,
+        zipPath,
         tapTheTarget,
         remember,
         quickMath,
