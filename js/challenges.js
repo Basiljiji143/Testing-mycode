@@ -28,9 +28,11 @@ const ChallengesModule = (() => {
             const grid = document.createElement('div');
             grid.style.display = 'grid';
             grid.style.gridTemplateColumns = 'repeat(3, 1fr)';
+            grid.style.gridTemplateRows = 'repeat(3, 1fr)';
             grid.style.gap = '10px';
             grid.style.width = '100%';
             grid.style.maxWidth = '280px';
+            grid.style.height = '280px';
             grid.style.margin = '0 auto';
             container.appendChild(grid);
 
@@ -40,7 +42,7 @@ const ChallengesModule = (() => {
             for (let i = 0; i < 9; i++) {
                 const hole = document.createElement('div');
                 hole.style.width = '100%';
-                hole.style.aspectRatio = '1';
+                hole.style.height = '100%';
                 hole.style.borderRadius = '50%';
                 hole.style.backgroundColor = 'rgba(88, 166, 255, 0.08)';
                 hole.style.border = '2px dashed rgba(88, 166, 255, 0.4)';
@@ -76,7 +78,11 @@ const ChallengesModule = (() => {
                     currentHole.element.textContent = '';
                     currentHole.element.dataset.active = 'false';
                 }
-                const next = holes[Math.floor(Math.random() * holes.length)];
+                // Pick a hole different from the current one so the mole always visibly hops
+                let next;
+                do {
+                    next = holes[Math.floor(Math.random() * holes.length)];
+                } while (next === currentHole && holes.length > 1);
                 next.element.textContent = '🐹';
                 next.element.dataset.active = 'true';
                 currentHole = next;
