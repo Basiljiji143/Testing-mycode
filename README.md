@@ -1,23 +1,38 @@
 # 60 SECONDS TO SURVIVE - GameCraft 2026
 
-A high-adrenaline, WarioWare-style arcade game built with pure HTML5, CSS3, and Vanilla JavaScript. Race against time through 8 rapid-fire micro-challenges and see how many points you can earn before the clock runs out!
+A high-adrenaline, WarioWare-style arcade game built with pure HTML5, CSS3, and Vanilla JavaScript. Race against time through 12 rapid-fire micro-challenges and see how many points you can earn before the clock runs out!
 
 ## 🎮 Game Features
 
 - **60-Second Core Gameplay**: Survive exactly 60 seconds of intense challenges
 - **Lives System**: Start with 3 lives (❤️❤️❤️) - fail a challenge, lose one life
-- **8 Unique Micro-Challenges**:
-  1. **DON'T CLICK RED** - Tap non-red shapes while avoiding red ones
-  2. **TAP THE TARGET** - Click the moving target before it disappears
-  3. **REMEMBER** - Memorize and replay a color sequence
-  4. **QUICK MATH** - Solve simple arithmetic problems under pressure
-  5. **SPOT THE CHANGE** - Identify which icon changed in the grid
-  6. **TYPE BACKWARDS** - Type a word in reverse order
-  7. **ODD ONE OUT** - Find the subtle difference in the grid
-  8. **STOP THE BAR** - Stop an oscillating marker in the target zone
+- **12 Unique Micro-Challenges** (No Repeats - Deck Shuffle Algorithm):
+  - **Original 8 Challenges**:
+    1. **DON'T CLICK RED** (Easy) - Tap non-red shapes while avoiding red ones
+    2. **TAP THE TARGET** (Medium) - Click the moving target before it disappears
+    3. **COLOR FLASH** (Medium) - Memorize and replay a color sequence
+    4. **QUICK MATH** (Medium) - Solve simple arithmetic problems under pressure
+    5. **SPOT THE CHANGE** (Hard) - Identify which icon changed in the grid
+    6. **TYPE BACKWARDS** (Hard) - Type a word in reverse order
+    7. **ODD ONE OUT** (Hard) - Find the subtle difference in the grid
+    8. **STOP THE BAR** (Medium) - Stop an oscillating marker in the target zone
+  
+  - **New High-Energy Challenges**:
+    9. **DON'T PANIC!** (Medium) - Resist the urge to click a giant red button for 3 seconds
+    10. **SLAP THE FLY** (Hard) - Click the fast-moving fly before it escapes (3.5s)
+    11. **DEFUSE THE BOMB** (Hard) - Stroop Effect: Cut the correct wire despite color confusion
+    12. **CATCH THE GEM** (Medium) - Move basket with arrow keys/mouse to catch falling gem
+
+- **Zero Repetition Logic**: 
+  - Smart deck shuffle ensures NO challenge repeats during a 60-second session
+  - Once all 12 challenges are played, pool resets and may repeat
+  - Eliminates boredom and increases strategic challenge variety
 
 - **Dynamic Scoring**: Points based on speed and challenge difficulty
-- **Leaderboard**: Best score saved in localStorage
+- **Local Leaderboard**: Top 5 scores displayed on results screen
+- **Badge System**: Performance-based titles (LEGENDARY, ELITE, SKILLED, etc.)
+- **Audio & Sound FX**: Web Audio API synthesized effects (mute button included)
+- **Visual Effects**: Screen shake, timer bar gradient, floating score popups
 - **Responsive Design**: Works on desktop and mobile devices
 - **Cyberpunk Aesthetic**: Dark mode UI with vibrant cyan and emerald accents
 - **Zero Console Errors**: Production-ready clean code
@@ -38,14 +53,16 @@ GameCraft-Submission/
 ├── index.html              # Main game container and HTML structure
 ├── README.md               # This file
 ├── css/
-│   └── styles.css          # Complete styling with animations & responsive design
+│   └── styles.css          # Complete styling with animations, responsive design, and game juice
 ├── js/
+│   ├── audio.js            # Web Audio API synthesized sound effects (6 sounds)
+│   ├── badges.js           # Performance-based badge/title system (7 tiers + GODLIKE)
 │   ├── player.js           # Player name validation & management
-│   ├── timer.js            # 60-second precise countdown timer
+│   ├── timer.js            # 60-second precise countdown timer with visual bar
 │   ├── score.js            # Scoring engine with speed/difficulty multipliers
-│   ├── leaderboard.js      # LocalStorage high score management
-│   ├── challenges.js       # All 8 micro-challenge implementations
-│   └── game.js             # Main game state manager & event loop
+│   ├── leaderboard.js      # LocalStorage management (Top 5 display, data privacy)
+│   ├── challenges.js       # All 12 micro-challenge implementations with cleanup
+│   └── game.js             # Main game state manager, event loop, cleanup handler
 └── assets/                 # Placeholder for future audio/images
 ```
 
@@ -59,11 +76,42 @@ GameCraft-Submission/
   - Hard: 2.0x
 - **Example**: Complete a hard challenge in 1 second = 100 × 2.0 × 2.0 = 400 points!
 
+## � Zero Repetition Challenge Pool
+
+### Deck Shuffle Algorithm
+The game implements a **smart non-repeating challenge selection system** to ensure no challenge repeats during a single 60-second session:
+
+```
+Current Challenge Pool: 12 Challenges
+Playable Session Pool: Starts with all 12 available
+
+How it works:
+1. Game selects a random challenge from unused pool
+2. Challenge moves to "used" pile
+3. Player completes/fails challenge
+4. Next challenge selected from remaining unused challenges
+5. Once all 12 have been played, pool resets (used → unused)
+6. Cycle repeats with fresh deck
+
+Result: Zero repetition throughout a 60-second session
+       Maximum variety = Maximum engagement!
+```
+
+**Technical Implementation:**
+- `ChallengesModule.usedChallenges[]` tracks played challenges per session
+- `ChallengesModule.getRandomChallenge()` ensures do-not-repeat selection
+- `GameManager.resetPool()` resets tracking on new game start
+
+### Why This Matters
+Without deck shuffle: Could see same challenge 3+ times in 60 seconds → boring!  
+With deck shuffle: Guaranteed variety throughout entire session → maximum engagement!
+
 ## 🏆 Leaderboard & Statistics
 
 All game results are automatically saved to your browser's localStorage:
 - **Best Score**: Highest score achieved (persistent)
 - **Game Statistics**: Last 50 games with timestamps
+- **Local Top 5**: Displayed on game-over screen with medal icons
 - **Average Score**: Calculated across all played games
 
 Clear stats anytime by calling `LeaderboardManager.clearAll()` in the browser console.
@@ -83,12 +131,40 @@ Clear stats anytime by calling `LeaderboardManager.clearAll()` in the browser co
   - Countdown bounce animation
   - Challenge success flash
 
+## 🧹 Event Listener & Resource Cleanup
+
+### Preventing Memory Leaks
+Each challenge properly cleans up resources when transitioning:
+
+```javascript
+// Challenge returns cleanup callback
+const challengeState = challenge.render(container);
+
+// When challenge ends or times out:
+if (currentChallengeState.cleanup) {
+    currentChallengeState.cleanup();
+}
+```
+
+### Cleanup Examples
+- **DON'T PANIC**: Clears 3-second countdown interval
+- **SLAP THE FLY**: Clears fly position update interval (150ms updates)
+- **DEFUSE THE BOMB**: Removes hover/click listeners
+- **CATCH THE GEM**: Clears game loop (30ms), keyboard listeners, mouse/touch listeners
+
+### Why This Matters
+- Intervals continuing after challenge ends = CPU waste
+- Lingering event listeners = Memory bloat
+- Poor cleanup = Device lag (especially mobile)
+- **Our solution**: Zero running timers between challenges → Smooth 60-second session
+
 ## ⚡ Technical Highlights
 
 - **No External Dependencies**: Pure vanilla JavaScript, HTML, CSS
 - **Modular Architecture**: Each feature in separate, self-contained module
 - **Precise Timing**: 50ms update interval for smooth 60-second countdown
 - **Event Cleanup**: Proper listener removal to prevent memory leaks
+- **Zero Repetition**: Deck shuffle algorithm for challenge variety
 - **Mobile Optimized**: Touch-friendly buttons and responsive grid layout
 - **Browser Storage**: localStorage for persistent leaderboard data
 - **Error Prevention**: Input validation, fallback handlers, try-catch blocks

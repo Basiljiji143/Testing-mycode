@@ -496,6 +496,439 @@ const ChallengesModule = (() => {
         },
     };
 
+    /**
+     * Challenge 9: DON'T PANIC!
+     * Resist the urge to click for 3 seconds
+     */
+    const dontPanic = {
+        name: 'DON\'T PANIC!',
+        difficulty: 'medium',
+        duration: 4500,
+        render: (container) => {
+            container.innerHTML = '';
+
+            const instruction = document.createElement('div');
+            instruction.className = 'instruction-text';
+            instruction.textContent = 'DO NOT CLICK!';
+            instruction.style.fontSize = '24px';
+            instruction.style.marginBottom = '20px';
+            instruction.style.color = '#f85149';
+            instruction.style.fontWeight = 'bold';
+            container.appendChild(instruction);
+
+            const button = document.createElement('div');
+            button.className = 'panic-button';
+            button.style.width = '150px';
+            button.style.height = '150px';
+            button.style.margin = '20px auto';
+            button.style.borderRadius = '50%';
+            button.style.backgroundColor = '#f85149';
+            button.style.border = '3px solid #ff0000';
+            button.style.cursor = 'not-allowed';
+            button.style.boxShadow = '0 0 30px rgba(248, 81, 73, 0.8)';
+            button.style.display = 'flex';
+            button.style.alignItems = 'center';
+            button.style.justifyContent = 'center';
+            button.style.fontSize = '60px';
+            button.style.fontWeight = 'bold';
+            button.style.animation = 'pulse 1s ease-in-out infinite';
+            button.textContent = '⚠️';
+            container.appendChild(button);
+
+            const timer = document.createElement('div');
+            timer.className = 'panic-timer';
+            timer.style.fontSize = '48px';
+            timer.style.fontWeight = 'bold';
+            timer.style.marginTop = '30px';
+            timer.style.color = '#3fb950';
+            timer.style.textAlign = 'center';
+            timer.textContent = '3';
+            container.appendChild(timer);
+
+            let clicked = false;
+            let timeLeft = 3;
+
+            const handleClick = () => {
+                if (!clicked) {
+                    clicked = true;
+                    console.log('❌ Player clicked! FAILURE');
+                    if (window.GameManager) {
+                        window.GameManager.onChallengeComplete(false);
+                    }
+                }
+            };
+
+            button.addEventListener('click', handleClick);
+            button.addEventListener('touchstart', handleClick);
+
+            const timerInterval = setInterval(() => {
+                timeLeft--;
+                timer.textContent = Math.max(0, timeLeft);
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    if (!clicked) {
+                        console.log('✅ Player resisted! SUCCESS');
+                        if (window.GameManager) {
+                            window.GameManager.onChallengeComplete(true);
+                        }
+                    }
+                }
+            }, 1000);
+
+            return {
+                elements: [button, timer],
+                cleanup: () => clearInterval(timerInterval),
+            };
+        },
+    };
+
+    /**
+     * Challenge 10: SLAP THE FLY
+     * Click the fast-moving fly before time runs out
+     */
+    const slapTheFly = {
+        name: 'SLAP THE FLY',
+        difficulty: 'hard',
+        duration: 4000,
+        render: (container) => {
+            container.innerHTML = '';
+
+            const instruction = document.createElement('div');
+            instruction.className = 'instruction-text';
+            instruction.textContent = 'SLAP IT!';
+            instruction.style.fontSize = '20px';
+            instruction.style.marginBottom = '10px';
+            instruction.style.color = '#58a6ff';
+            container.appendChild(instruction);
+
+            const flyContainer = document.createElement('div');
+            flyContainer.style.width = '100%';
+            flyContainer.style.height = '280px';
+            flyContainer.style.position = 'relative';
+            flyContainer.style.border = '2px dashed #58a6ff';
+            flyContainer.style.borderRadius = '8px';
+            flyContainer.style.backgroundColor = 'rgba(88, 166, 255, 0.05)';
+            flyContainer.style.overflow = 'hidden';
+            container.appendChild(flyContainer);
+
+            const fly = document.createElement('div');
+            fly.className = 'fly';
+            fly.textContent = '🪰';
+            fly.style.position = 'absolute';
+            fly.style.fontSize = '32px';
+            fly.style.cursor = 'pointer';
+            fly.style.width = '40px';
+            fly.style.height = '40px';
+            fly.style.display = 'flex';
+            fly.style.alignItems = 'center';
+            fly.style.justifyContent = 'center';
+            fly.style.userSelect = 'none';
+            flyContainer.appendChild(fly);
+
+            let clicked = false;
+            const containerRect = flyContainer.getBoundingClientRect();
+            const maxX = flyContainer.clientWidth - 40;
+            const maxY = flyContainer.clientHeight - 40;
+
+            // Move fly every 150ms
+            const moveInterval = setInterval(() => {
+                if (!clicked) {
+                    let newX = Math.random() * maxX;
+                    let newY = Math.random() * maxY;
+                    fly.style.left = `${newX}px`;
+                    fly.style.top = `${newY}px`;
+                }
+            }, 150);
+
+            const handleClick = () => {
+                if (!clicked) {
+                    clicked = true;
+                    clearInterval(moveInterval);
+                    console.log('✅ Fly caught! SUCCESS');
+                    if (window.GameManager) {
+                        window.GameManager.onChallengeComplete(true);
+                    }
+                }
+            };
+
+            fly.addEventListener('click', handleClick);
+            fly.addEventListener('touchstart', handleClick);
+
+            return {
+                elements: [fly],
+                cleanup: () => clearInterval(moveInterval),
+            };
+        },
+    };
+
+    /**
+     * Challenge 11: DEFUSE THE BOMB
+     * Cut the correct wire using Stroop effect confusion
+     */
+    const defuseTheBomb = {
+        name: 'DEFUSE THE BOMB',
+        difficulty: 'hard',
+        duration: 5000,
+        render: (container) => {
+            container.innerHTML = '';
+
+            const instruction = document.createElement('div');
+            instruction.className = 'instruction-text';
+            instruction.style.fontSize = '16px';
+            instruction.style.marginBottom = '20px';
+            instruction.style.textAlign = 'center';
+            container.appendChild(instruction);
+
+            const colorMap = {
+                RED: { text: 'RED', display: '🔴', color: '#f85149' },
+                BLUE: { text: 'BLUE', display: '🔵', color: '#0066ff' },
+                GREEN: { text: 'GREEN', display: '🟢', color: '#00ff66' },
+            };
+
+            const colors = Object.keys(colorMap);
+            const textColor = colors[Math.floor(Math.random() * colors.length)];
+            
+            // Pick a different color for the text font
+            let displayColor = colors[Math.floor(Math.random() * colors.length)];
+            while (displayColor === textColor) {
+                displayColor = colors[Math.floor(Math.random() * colors.length)];
+            }
+
+            // Update instruction with Stroop effect text
+            instruction.textContent = `CUT THE ${textColor} WIRE!`;
+            instruction.style.color = colorMap[displayColor].color;
+            instruction.style.fontSize = '24px';
+            instruction.style.fontWeight = 'bold';
+
+            const wiresContainer = document.createElement('div');
+            wiresContainer.style.display = 'flex';
+            wiresContainer.style.justifyContent = 'space-around';
+            wiresContainer.style.marginTop = '30px';
+            wiresContainer.style.gap = '20px';
+            container.appendChild(wiresContainer);
+
+            let clicked = false;
+
+            colors.forEach((wireColor) => {
+                const wire = document.createElement('div');
+                wire.className = 'wire';
+                wire.style.width = '60px';
+                wire.style.height = '150px';
+                wire.style.backgroundColor = colorMap[wireColor].color;
+                wire.style.border = '2px solid ' + colorMap[wireColor].color;
+                wire.style.borderRadius = '10px';
+                wire.style.cursor = 'pointer';
+                wire.style.transition = 'all 0.2s';
+                wire.style.boxShadow = '0 0 10px ' + colorMap[wireColor].color;
+                wire.style.display = 'flex';
+                wire.style.alignItems = 'center';
+                wire.style.justifyContent = 'center';
+                wire.textContent = colorMap[wireColor].display;
+                wire.style.fontSize = '40px';
+
+                wire.addEventListener('mouseenter', () => {
+                    if (!clicked) {
+                        wire.style.transform = 'scale(1.1)';
+                        wire.style.boxShadow = '0 0 20px ' + colorMap[wireColor].color;
+                    }
+                });
+
+                wire.addEventListener('mouseleave', () => {
+                    if (!clicked) {
+                        wire.style.transform = 'scale(1)';
+                        wire.style.boxShadow = '0 0 10px ' + colorMap[wireColor].color;
+                    }
+                });
+
+                const handleWireClick = () => {
+                    if (!clicked) {
+                        clicked = true;
+                        const isCorrect = wireColor === textColor;
+                        console.log(`Player cut ${wireColor} wire (text said ${textColor}): ${isCorrect ? 'SUCCESS' : 'FAILURE'}`);
+                        if (window.GameManager) {
+                            window.GameManager.onChallengeComplete(isCorrect);
+                        }
+                    }
+                };
+
+                wire.addEventListener('click', handleWireClick);
+                wire.addEventListener('touchstart', handleWireClick);
+                wiresContainer.appendChild(wire);
+            });
+
+            return {
+                elements: Array.from(wiresContainer.children),
+            };
+        },
+    };
+
+    /**
+     * Challenge 12: CATCH THE GEM
+     * Move basket to catch falling gem
+     */
+    const catchTheGem = {
+        name: 'CATCH THE GEM',
+        difficulty: 'medium',
+        duration: 5000,
+        render: (container) => {
+            container.innerHTML = '';
+
+            const instruction = document.createElement('div');
+            instruction.className = 'instruction-text';
+            instruction.textContent = 'CATCH IT! Use Arrow Keys or Mouse';
+            instruction.style.fontSize = '14px';
+            instruction.style.marginBottom = '10px';
+            instruction.style.color = '#d29922';
+            instruction.style.textAlign = 'center';
+            container.appendChild(instruction);
+
+            const gameArea = document.createElement('div');
+            gameArea.style.width = '100%';
+            gameArea.style.height = '320px';
+            gameArea.style.position = 'relative';
+            gameArea.style.border = '2px solid #d29922';
+            gameArea.style.borderRadius = '8px';
+            gameArea.style.backgroundColor = 'rgba(210, 153, 34, 0.05)';
+            gameArea.style.overflow = 'hidden';
+            container.appendChild(gameArea);
+
+            // Gem
+            const gem = document.createElement('div');
+            gem.textContent = '💎';
+            gem.style.position = 'absolute';
+            gem.style.fontSize = '32px';
+            gem.style.width = '40px';
+            gem.style.height = '40px';
+            gem.style.left = '50%';
+            gem.style.top = '10px';
+            gem.style.transform = 'translateX(-50%)';
+            gameArea.appendChild(gem);
+
+            // Basket
+            const basket = document.createElement('div');
+            basket.textContent = '🧺';
+            basket.style.position = 'absolute';
+            basket.style.fontSize = '40px';
+            basket.style.width = '50px';
+            basket.style.height = '50px';
+            basket.style.bottom = '10px';
+            basket.style.left = '50%';
+            basket.style.transform = 'translateX(-50%)';
+            basket.style.userSelect = 'none';
+            basket.style.cursor = 'move';
+            gameArea.appendChild(basket);
+
+            let gemY = 10;
+            let basketX = gameArea.clientWidth / 2 - 25;
+            let caught = false;
+            let gameAreaRect = gameArea.getBoundingClientRect();
+
+            // Keyboard controls
+            const keyPressed = {};
+            const handleKeyDown = (e) => {
+                if (e.key === 'ArrowLeft') {
+                    keyPressed['left'] = true;
+                    e.preventDefault();
+                }
+                if (e.key === 'ArrowRight') {
+                    keyPressed['right'] = true;
+                    e.preventDefault();
+                }
+            };
+
+            const handleKeyUp = (e) => {
+                if (e.key === 'ArrowLeft') keyPressed['left'] = false;
+                if (e.key === 'ArrowRight') keyPressed['right'] = false;
+            };
+
+            // Mouse/touch controls
+            const handleMouseMove = (e) => {
+                const rect = gameArea.getBoundingClientRect();
+                basketX = e.clientX - rect.left - 25;
+                basketX = Math.max(0, Math.min(basketX, rect.width - 50));
+                basket.style.left = (basketX + 25) + 'px';
+            };
+
+            const handleTouchMove = (e) => {
+                const rect = gameArea.getBoundingClientRect();
+                basketX = e.touches[0].clientX - rect.left - 25;
+                basketX = Math.max(0, Math.min(basketX, rect.width - 50));
+                basket.style.left = (basketX + 25) + 'px';
+            };
+
+            document.addEventListener('keydown', handleKeyDown);
+            document.addEventListener('keyup', handleKeyUp);
+            gameArea.addEventListener('mousemove', handleMouseMove);
+            gameArea.addEventListener('touchmove', handleTouchMove);
+
+            // Game loop
+            const gameInterval = setInterval(() => {
+                if (caught) return;
+
+                // Keyboard movement
+                if (keyPressed['left']) {
+                    basketX = Math.max(0, basketX - 15);
+                }
+                if (keyPressed['right']) {
+                    basketX = Math.min(gameArea.clientWidth - 50, basketX + 15);
+                }
+                basket.style.left = (basketX + 25) + 'px';
+
+                // Move gem down
+                gemY += 8;
+                gem.style.top = gemY + 'px';
+
+                // Check collision
+                const gemRect = gem.getBoundingClientRect();
+                const basketRect = basket.getBoundingClientRect();
+                const gameRect = gameArea.getBoundingClientRect();
+
+                const gemX = basketX + 5;
+
+                if (
+                    gemY + 40 >= gameArea.clientHeight - 50 &&
+                    gemY <= gameArea.clientHeight - 20 &&
+                    gemX + 30 >= basketX &&
+                    gemX <= basketX + 50
+                ) {
+                    caught = true;
+                    clearInterval(gameInterval);
+                    document.removeEventListener('keydown', handleKeyDown);
+                    document.removeEventListener('keyup', handleKeyUp);
+                    gameArea.removeEventListener('mousemove', handleMouseMove);
+                    gameArea.removeEventListener('touchmove', handleTouchMove);
+                    console.log('✅ Gem caught! SUCCESS');
+                    if (window.GameManager) {
+                        window.GameManager.onChallengeComplete(true);
+                    }
+                } else if (gemY > gameArea.clientHeight) {
+                    caught = true;
+                    clearInterval(gameInterval);
+                    document.removeEventListener('keydown', handleKeyDown);
+                    document.removeEventListener('keyup', handleKeyUp);
+                    gameArea.removeEventListener('mousemove', handleMouseMove);
+                    gameArea.removeEventListener('touchmove', handleTouchMove);
+                    console.log('❌ Gem hit ground! FAILURE');
+                    if (window.GameManager) {
+                        window.GameManager.onChallengeComplete(false);
+                    }
+                }
+            }, 30);
+
+            return {
+                elements: [gem, basket],
+                cleanup: () => {
+                    clearInterval(gameInterval);
+                    document.removeEventListener('keydown', handleKeyDown);
+                    document.removeEventListener('keyup', handleKeyUp);
+                    gameArea.removeEventListener('mousemove', handleMouseMove);
+                    gameArea.removeEventListener('touchmove', handleTouchMove);
+                },
+            };
+        },
+    };
+
     // Array of all challenges
     const allChallenges = [
         dontClickRed,
@@ -506,6 +939,10 @@ const ChallengesModule = (() => {
         typeBackwards,
         oddOneOut,
         stopTheBar,
+        dontPanic,
+        slapTheFly,
+        defuseTheBomb,
+        catchTheGem,
     ];
 
     /**

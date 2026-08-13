@@ -18,6 +18,7 @@ const GameManager = (() => {
     let currentChallenge = null;
     let challengeStartTime = 0;
     let challengeTimeout = null;
+    let currentChallengeState = null;
     let isAutoSkipping = false;
 
     const MAX_LIVES = 3;
@@ -177,7 +178,7 @@ const GameManager = (() => {
 
         // Render challenge content
         try {
-            const challengeState = challenge.render(content);
+            currentChallengeState = challenge.render(content);
             console.log(`✅ Challenge rendered successfully, ${content.children.length} elements created`);
         } catch (error) {
             console.error(`❌ Error rendering challenge: ${error.message}`);
@@ -375,13 +376,23 @@ const GameManager = (() => {
     };
 
     /**
-     * Clear challenge timeout
+     * Clear challenge timeout and cleanup resources
      */
     const clearChallengeTimeout = () => {
         if (challengeTimeout) {
             clearTimeout(challengeTimeout);
             challengeTimeout = null;
         }
+        
+        // Call cleanup callback if challenge provides one
+        if (currentChallengeState && typeof currentChallengeState.cleanup === 'function') {
+            try {
+                currentChallengeState.cleanup();
+            } catch (e) {
+                console.warn('⚠️  Error during challenge cleanup:', e);
+            }
+        }
+        currentChallengeState = null;
     };
 
     /**

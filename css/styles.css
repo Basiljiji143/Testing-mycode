@@ -658,6 +658,44 @@ body {
     border-right: 2px dashed var(--success-color);
 }
 
+/* ===== NEW CHALLENGES (9-12) ===== */
+.instruction-text {
+    text-align: center;
+    font-weight: 600;
+    margin-bottom: 15px;
+    letter-spacing: 1px;
+}
+
+.panic-button {
+    animation: panicPulse 1s ease-in-out infinite !important;
+}
+
+@keyframes panicPulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.05);
+    }
+}
+
+.fly {
+    transition: all 0.1s ease-out;
+}
+
+.fly:active {
+    transform: scale(0.8);
+}
+
+.wire {
+    transition: all 0.2s ease-out;
+    user-select: none;
+}
+
+.wire:active {
+    transform: scale(0.95);
+}
+
 /* ===== GAME OVER / STATS ===== */
 .stats-card {
     background: rgba(0, 0, 0, 0.2);
