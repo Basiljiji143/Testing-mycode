@@ -1,0 +1,735 @@
+:root {
+    --bg-color: #0d1117;
+    --card-bg: #161b22;
+    --accent-color: #58a6ff;
+    --danger-color: #f85149;
+    --success-color: #3fb950;
+    --text-main: #f0f6fc;
+    --text-muted: #8b949e;
+    --font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    font-family: var(--font-family);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    user-select: none;
+    overflow: hidden;
+}
+
+#app {
+    width: 100%;
+    max-width: 500px;
+    height: 90vh;
+    max-height: 800px;
+    background: var(--card-bg);
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+}
+
+.game-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 20px;
+    background: rgba(255, 255, 255, 0.03);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-muted);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.brand {
+    color: var(--accent-color);
+    font-weight: 900;
+    letter-spacing: 2px;
+}
+
+.player-tag {
+    color: var(--success-color);
+}
+
+.game-container {
+    flex: 1;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* ===== HUD ===== */
+.hud {
+    display: flex;
+    justify-content: space-around;
+    padding: 15px;
+    background: rgba(0, 0, 0, 0.3);
+    border-bottom: 2px solid rgba(255, 255, 255, 0.05);
+}
+
+.hud-item {
+    text-align: center;
+}
+
+.hud-label {
+    display: block;
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+}
+
+.hud-value {
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.timer {
+    color: var(--accent-color);
+    transition: all 0.1s ease;
+}
+
+.timer.warning {
+    color: var(--danger-color);
+    animation: pulse 0.5s infinite alternate;
+    font-size: 22px;
+}
+
+.lives {
+    color: var(--success-color);
+}
+
+.score {
+    color: var(--accent-color);
+}
+
+/* ===== SCREENS & OVERLAYS ===== */
+.screen-overlay {
+    position: absolute;
+    inset: 0;
+    background: var(--card-bg);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 30px;
+    text-align: center;
+    z-index: 10;
+    animation: fadeIn 0.3s ease-in;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+.hidden {
+    display: none !important;
+}
+
+.title {
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--accent-color);
+    margin-bottom: 8px;
+    letter-spacing: 2px;
+    text-shadow: 0 0 10px rgba(88, 166, 255, 0.3);
+}
+
+.title-lg {
+    font-size: 32px;
+    font-weight: 900;
+    color: var(--danger-color);
+    margin-bottom: 16px;
+}
+
+.subtitle {
+    font-style: italic;
+    color: var(--text-muted);
+    margin-bottom: 24px;
+    font-size: 16px;
+}
+
+/* ===== FORM & INPUTS ===== */
+.name-form {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.name-form label {
+    font-size: 14px;
+    color: var(--text-main);
+    font-weight: 600;
+    text-align: left;
+}
+
+.name-form input {
+    padding: 12px;
+    border-radius: 8px;
+    border: 2px solid var(--text-muted);
+    background: var(--bg-color);
+    color: var(--text-main);
+    font-size: 16px;
+    text-align: center;
+    transition: all 0.2s;
+}
+
+.name-form input:focus {
+    border-color: var(--accent-color);
+    outline: none;
+    box-shadow: 0 0 10px rgba(88, 166, 255, 0.2);
+}
+
+/* ===== BUTTONS ===== */
+.btn {
+    padding: 14px 28px;
+    border: none;
+    border-radius: 8px;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.btn-primary {
+    background: var(--accent-color);
+    color: #000;
+}
+
+.btn-primary:hover {
+    background: #6bb6ff;
+    box-shadow: 0 0 15px rgba(88, 166, 255, 0.4);
+}
+
+.btn-primary:active {
+    transform: scale(0.96);
+}
+
+.btn-challenge {
+    background: var(--success-color);
+    color: #000;
+    padding: 10px 20px;
+    font-size: 16px;
+}
+
+.btn-challenge:hover {
+    background: #4dd95f;
+}
+
+.btn-challenge:active {
+    transform: scale(0.95);
+}
+
+.error-msg {
+    color: var(--danger-color);
+    font-size: 12px;
+}
+
+/* ===== INSTRUCTIONS ===== */
+.instructions {
+    width: 100%;
+    text-align: left;
+    background: rgba(0, 0, 0, 0.2);
+    padding: 16px;
+    border-radius: 8px;
+    margin-top: 20px;
+}
+
+.instructions h3 {
+    color: var(--accent-color);
+    font-size: 16px;
+    margin-bottom: 12px;
+}
+
+.instructions ul {
+    list-style: none;
+    font-size: 14px;
+    color: var(--text-main);
+}
+
+.instructions li {
+    margin: 8px 0;
+    padding-left: 20px;
+    position: relative;
+}
+
+.instructions li:before {
+    content: "▸";
+    position: absolute;
+    left: 0;
+    color: var(--success-color);
+}
+
+/* ===== COUNTDOWN SCREEN ===== */
+.countdown-pop {
+    font-size: 120px;
+    font-weight: 900;
+    color: var(--accent-color);
+    animation: countdownBounce 1s ease-in-out;
+    text-shadow: 0 0 20px rgba(88, 166, 255, 0.5);
+}
+
+@keyframes countdownBounce {
+    0% {
+        transform: scale(0.3);
+        opacity: 1;
+    }
+    50% {
+        transform: scale(1.2);
+    }
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+/* ===== CHALLENGE ARENA ===== */
+.challenge-arena {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    position: relative;
+}
+
+.challenge-prompt {
+    font-size: 22px;
+    font-weight: 800;
+    margin-bottom: 20px;
+    color: var(--success-color);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    animation: slideDown 0.3s ease-out;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.challenge-content {
+    width: 100%;
+    height: 300px;
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+}
+
+/* ===== SHAPE & CLICKABLE ELEMENTS ===== */
+.shape {
+    width: 60px;
+    height: 60px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.1s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    user-select: none;
+}
+
+.shape:active {
+    transform: scale(0.9);
+}
+
+.shape.red {
+    background: var(--danger-color);
+}
+
+.shape.green {
+    background: var(--success-color);
+}
+
+.shape.blue {
+    background: var(--accent-color);
+}
+
+.shape.yellow {
+    background: #d29922;
+}
+
+.target {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--accent-color), rgba(88, 166, 255, 0.3));
+    border: 3px solid var(--accent-color);
+    cursor: crosshair;
+    animation: targetPulse 1s infinite;
+    position: absolute;
+}
+
+@keyframes targetPulse {
+    0%, 100% {
+        box-shadow: 0 0 10px rgba(88, 166, 255, 0.5);
+    }
+    50% {
+        box-shadow: 0 0 20px rgba(88, 166, 255, 0.8);
+    }
+}
+
+/* ===== GAME GRID ===== */
+.game-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 60px);
+    gap: 15px;
+    width: 100%;
+    max-width: 250px;
+    margin: 0 auto;
+}
+
+.grid-cell {
+    width: 60px;
+    height: 60px;
+    background: rgba(88, 166, 255, 0.1);
+    border: 2px solid var(--accent-color);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+}
+
+.grid-cell:hover {
+    background: rgba(88, 166, 255, 0.2);
+    transform: scale(1.05);
+}
+
+.grid-cell:active {
+    transform: scale(0.95);
+}
+
+.grid-cell.different {
+    border-color: var(--danger-color);
+    background: rgba(248, 81, 73, 0.1);
+}
+
+/* ===== SEQUENCE MEMORY ===== */
+.memory-sequence {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.memory-circle {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    border: 3px solid rgba(255, 255, 255, 0.2);
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+}
+
+.memory-circle.blue-seq {
+    background: #0066ff;
+}
+
+.memory-circle.red-seq {
+    background: #ff0033;
+}
+
+.memory-circle.green-seq {
+    background: #00ff66;
+}
+
+.memory-circle.yellow-seq {
+    background: #ffff00;
+}
+
+.memory-circle:active {
+    transform: scale(0.9);
+    box-shadow: 0 0 10px currentColor;
+}
+
+/* ===== MATH CHALLENGE ===== */
+.math-problem {
+    font-size: 32px;
+    font-weight: bold;
+    color: var(--accent-color);
+    margin-bottom: 20px;
+}
+
+.math-options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    max-width: 200px;
+}
+
+.math-btn {
+    background: rgba(88, 166, 255, 0.1);
+    border: 2px solid var(--accent-color);
+    color: var(--text-main);
+    padding: 10px;
+    border-radius: 8px;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.math-btn:hover {
+    background: rgba(88, 166, 255, 0.2);
+}
+
+.math-btn:active {
+    transform: scale(0.95);
+    background: var(--accent-color);
+    color: #000;
+}
+
+/* ===== TEXT INPUT ===== */
+.text-input-container {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    width: 100%;
+    max-width: 250px;
+}
+
+.prompt-text {
+    font-size: 24px;
+    font-weight: bold;
+    color: var(--success-color);
+    letter-spacing: 2px;
+}
+
+.text-input-container input {
+    padding: 12px;
+    border-radius: 8px;
+    border: 2px solid var(--accent-color);
+    background: var(--bg-color);
+    color: var(--text-main);
+    font-size: 18px;
+    text-align: center;
+    letter-spacing: 2px;
+}
+
+.text-input-container input:focus {
+    outline: none;
+    box-shadow: 0 0 10px rgba(88, 166, 255, 0.3);
+}
+
+/* ===== STOP THE BAR ===== */
+.bar-container {
+    width: 100%;
+    max-width: 250px;
+    height: 40px;
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 8px;
+    border: 2px solid var(--accent-color);
+    position: relative;
+    cursor: pointer;
+    overflow: hidden;
+}
+
+.bar-marker {
+    width: 40px;
+    height: 40px;
+    background: var(--accent-color);
+    border-radius: 4px;
+    position: absolute;
+    top: 0;
+    animation: moveBar 2s linear infinite;
+}
+
+@keyframes moveBar {
+    0%, 100% {
+        left: 0;
+    }
+    50% {
+        left: calc(100% - 40px);
+    }
+}
+
+.target-zone {
+    width: 80px;
+    height: 40px;
+    background: rgba(63, 185, 80, 0.3);
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    border-left: 2px dashed var(--success-color);
+    border-right: 2px dashed var(--success-color);
+}
+
+/* ===== GAME OVER / STATS ===== */
+.stats-card {
+    background: rgba(0, 0, 0, 0.2);
+    padding: 20px;
+    border-radius: 8px;
+    width: 100%;
+    margin-bottom: 20px;
+    border: 1px solid rgba(88, 166, 255, 0.2);
+}
+
+.stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 12px 0;
+    font-size: 16px;
+}
+
+.stat-row span {
+    color: var(--text-muted);
+}
+
+.stat-row strong {
+    color: var(--accent-color);
+    font-size: 20px;
+}
+
+.player-highlight {
+    font-size: 20px;
+    font-weight: bold;
+    color: var(--success-color);
+    margin-bottom: 16px;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    width: 100%;
+}
+
+/* ===== FLOATING TEXT (SCORE POP-UP) ===== */
+.floating-text {
+    position: fixed;
+    font-size: 24px;
+    font-weight: bold;
+    color: var(--success-color);
+    pointer-events: none;
+    animation: floatUp 1.5s ease-out forwards;
+    text-shadow: 0 0 10px rgba(63, 185, 80, 0.5);
+}
+
+@keyframes floatUp {
+    0% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(-100px);
+    }
+}
+
+/* ===== SHAKE EFFECT (WRONG ANSWER) ===== */
+.shake {
+    animation: shake 0.3s ease-in-out;
+}
+
+@keyframes shake {
+    0%, 100% {
+        transform: translateX(0);
+    }
+    25% {
+        transform: translateX(-10px);
+    }
+    75% {
+        transform: translateX(10px);
+    }
+}
+
+/* ===== SUCCESS FLASH ===== */
+.success-flash {
+    animation: successPulse 0.5s ease-out;
+}
+
+@keyframes successPulse {
+    0% {
+        background: var(--success-color);
+    }
+    100% {
+        background: transparent;
+    }
+}
+
+/* ===== ANIMATIONS ===== */
+@keyframes pulse {
+    from {
+        opacity: 1;
+    }
+    to {
+        opacity: 0.4;
+    }
+}
+
+/* ===== RESPONSIVE DESIGN ===== */
+@media (max-width: 600px) {
+    #app {
+        max-width: 100%;
+        height: 100vh;
+        border-radius: 0;
+    }
+
+    .title {
+        font-size: 24px;
+    }
+
+    .btn {
+        font-size: 16px;
+        padding: 12px 24px;
+    }
+
+    .challenge-content {
+        height: 250px;
+    }
+
+    .game-grid {
+        grid-template-columns: repeat(3, 50px);
+    }
+
+    .grid-cell {
+        width: 50px;
+        height: 50px;
+    }
+
+    .math-problem {
+        font-size: 28px;
+    }
+}

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>60 Seconds to Survive - GameCraft 2026</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div id="app">
+        <!-- HEADER / BRANDING -->
+        <header class="game-header">
+            <span class="brand">WELCOME TO GAMECRAFT</span>
+            <span id="player-tag" class="player-tag">Player: Guest</span>
+        </header>
+
+        <!-- MAIN GAME CONTAINER -->
+        <main class="game-container">
+            <!-- TOP HUD -->
+            <div id="hud" class="hud hidden">
+                <div class="hud-item">
+                    <span class="hud-label">TIME</span>
+                    <span id="timer-display" class="hud-value timer">60.0s</span>
+                </div>
+                <div class="hud-item">
+                    <span class="hud-label">LIVES</span>
+                    <span id="lives-display" class="hud-value lives">❤️❤️❤️</span>
+                </div>
+                <div class="hud-item">
+                    <span class="hud-label">SCORE</span>
+                    <span id="score-display" class="hud-value score">0</span>
+                </div>
+            </div>
+
+            <!-- WELCOME / NAME CAPTURE SCREEN -->
+            <div id="welcome-screen" class="screen-overlay">
+                <h1 class="title">60 SECONDS TO SURVIVE</h1>
+                <p class="subtitle">"Think fast. React faster."</p>
+
+                <form id="name-form" class="name-form">
+                    <label for="player-name">Enter Player Name (Required):</label>
+                    <input type="text" id="player-name" placeholder="Your Name" maxlength="15" autocomplete="off" required />
+                    <span id="name-error" class="error-msg hidden">Please enter a valid name!</span>
+                    <button type="submit" class="btn btn-primary">START GAME</button>
+                </form>
+
+                <div class="instructions">
+                    <h3>How to Play:</h3>
+                    <ul>
+                        <li>Survive 60 seconds of rapid micro-challenges.</li>
+                        <li>You have 3 lives ❤️❤️❤️.</li>
+                        <li>Complete challenges fast for maximum points!</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- COUNTDOWN OVERLAY -->
+            <div id="countdown-screen" class="screen-overlay hidden">
+                <div id="countdown-number" class="countdown-pop">3</div>
+            </div>
+
+            <!-- ACTIVE CHALLENGE CANVAS / ARENA -->
+            <div id="challenge-arena" class="challenge-arena hidden">
+                <div id="challenge-prompt" class="challenge-prompt">GET READY!</div>
+                <div id="challenge-content" class="challenge-content">
+                    <!-- Dynamic micro-challenge elements render here -->
+                </div>
+            </div>
+
+            <!-- GAME OVER SCREEN -->
+            <div id="game-over-screen" class="screen-overlay hidden">
+                <h2 id="game-over-title" class="title-lg">TIME'S UP!</h2>
+                <p id="final-player-name" class="player-highlight"></p>
+                
+                <div class="stats-card">
+                    <div class="stat-row"><span>Final Score:</span><strong id="final-score">0</strong></div>
+                    <div class="stat-row"><span>Best Score:</span><strong id="best-score">0</strong></div>
+                    <div class="stat-row"><span>Challenges Survived:</span><strong id="challenges-completed">0</strong></div>
+                </div>
+
+                <div class="action-buttons">
+                    <button id="restart-btn" class="btn btn-primary">PLAY AGAIN</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- JAVASCRIPT MODULES -->
+    <script src="js/player.js"></script>
+    <script src="js/timer.js"></script>
+    <script src="js/score.js"></script>
+    <script src="js/leaderboard.js"></script>
+    <script src="js/challenges.js"></script>
+    <script src="js/game.js"></script>
+</body>
+</html>
